@@ -55,6 +55,35 @@
           <section v-if="activeTab === 'details'">
             <h2 class="h5 mb-3">Personal details</h2>
 
+            <!-- Profile Picture Upload -->
+            <div class="mb-4 text-center">
+              <img
+                :src="profilePictureUrl || defaultAvatar"
+                alt="Profile Picture"
+                class="rounded-circle mb-3"
+                style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #f0f0f0;"
+                @error="handleImageError"
+              />
+              <div>
+                <input
+                  type="file"
+                  ref="profilePictureInput"
+                  accept="image/*"
+                  @change="handleProfilePictureUpload"
+                  class="d-none"
+                />
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary"
+                  @click="$refs.profilePictureInput.click()"
+                  :disabled="uploadingPicture"
+                >
+                  <span v-if="uploadingPicture" class="spinner-border spinner-border-sm me-2"></span>
+                  {{ uploadingPicture ? 'Uploading...' : 'Change Profile Picture' }}
+                </button>
+              </div>
+            </div>
+
             <!-- Read-only account info (top, not inputs) -->
             <div class="account-summary mb-4">
               <div class="row g-3">
@@ -323,8 +352,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, onBeforeUnmount } from "vue";
-import { profile } from "@/api/users";
+import { ref, onMounted, watch, onBeforeUnmount, computed } from "vue";
+import { profile, users } from "@/api/users";
+import { getSub } from "@/api/jwt.js";
 import { Modal } from "bootstrap";
 
 // tabs
@@ -348,6 +378,18 @@ const street = ref("");
 const zip = ref("");
 const city = ref("");
 const country = ref("");
+const userImageId = ref(null);
+const uploadingPicture = ref(false);
+const profilePictureInput = ref(null);
+const defaultAvatar = "https://via.placeholder.com/150/cccccc/666666?text=No+Image";
+
+const profilePictureUrl = computed(() => {
+  const userId = getSub();
+  if (userImageId.value && userId) {
+    return users.getImageUrl(userId);
+  }
+  return null;
+});
 
 // payment methods (demo)
 const cardBrand = ref("Visa");
@@ -411,6 +453,10 @@ onBeforeUnmount(() => {
   errorModalInstance = null;
 });
 
+function handleImageError(event) {
+  event.target.src = defaultAvatar;
+}
+
 /** ===== Load profile ===== */
 async function loadProfile() {
   setMsg("", "");
@@ -428,10 +474,49 @@ async function loadProfile() {
     zip.value = data.postalCode ?? data.zip ?? "";
     city.value = data.city ?? "";
     country.value = data.country ?? "";
+    userImageId.value = data.imageId ?? null;
   } catch (err) {
     setMsg(err.response?.data?.message || "Could not load profile. Are you logged in?", "");
   } finally {
     loadingProfile.value = false;
+  }
+}
+
+/** ===== Handle profile picture upload ===== */
+async function handleProfilePictureUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    setMsg("Please select a valid image file.", "");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    setMsg("Image size must be less than 5MB.", "");
+    return;
+  }
+
+  uploadingPicture.value = true;
+  setMsg("", "");
+
+  try {
+    const uploadResponse = await profile.uploadImage(file);
+
+    if (uploadResponse.status === "success") {
+      const userId = getSub();
+      await users.update(userId, { imageId: uploadResponse.imageId });
+      userImageId.value = uploadResponse.imageId;
+      setMsg("", "Profile picture updated successfully!");
+    }
+  } catch (err) {
+    console.error("Failed to upload profile picture:", err);
+    setMsg(err.response?.data?.message || "Failed to upload profile picture.", "");
+  } finally {
+    uploadingPicture.value = false;
+    if (profilePictureInput.value) {
+      profilePictureInput.value.value = "";
+    }
   }
 }
 

@@ -44,6 +44,13 @@ public class  User {
     @Column(nullable = false)
     private String email;
 
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "image_id", referencedColumnName = "id")
+    private Image image;
+
+    @Column(nullable = false)
+    private Boolean active = true;
+
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
