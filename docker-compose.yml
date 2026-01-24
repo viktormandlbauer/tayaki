@@ -12,6 +12,9 @@ services:
       DB_USERNAME: taiyaki_user
       DB_PASSWORD: taiyaki_password
       JWT_SECRET: your_jwt_secret_key
+      MINIO_URL: "http://minio:9000"
+      MINIO_USER: minioadmin
+      MINIO_PASSWORD: minioadminpw
       JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0 -XX:+UseContainerSupport"
     depends_on:
       - mysql
@@ -30,5 +33,19 @@ services:
     volumes:
     - mysql_data:/var/lib/mysql
 
+  minio:
+    image: minio/minio:latest
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadminpw
+      MINIO_DEFAULT_BUCKETS: files
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+
 volumes:
     mysql_data:
+    minio_data:
