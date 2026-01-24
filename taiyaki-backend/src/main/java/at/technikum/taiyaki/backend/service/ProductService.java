@@ -4,12 +4,14 @@ import at.technikum.taiyaki.backend.dto.FlavourDto;
 import at.technikum.taiyaki.backend.dto.ProductDto;
 import at.technikum.taiyaki.backend.dto.ReviewDto;
 import at.technikum.taiyaki.backend.entity.Flavour;
+import at.technikum.taiyaki.backend.entity.Image;
 import at.technikum.taiyaki.backend.entity.Product;
 import at.technikum.taiyaki.backend.entity.Review;
 import at.technikum.taiyaki.backend.mappers.FlavourMapper;
 import at.technikum.taiyaki.backend.mappers.ProductMapper;
 import at.technikum.taiyaki.backend.mappers.ReviewMapper;
 import at.technikum.taiyaki.backend.repository.FlavourRepository;
+import at.technikum.taiyaki.backend.repository.ImageRepository;
 import at.technikum.taiyaki.backend.repository.ProductRepository;
 import at.technikum.taiyaki.backend.repository.ReviewRepository;
 import at.technikum.taiyaki.backend.storage.FileStorage;
@@ -30,6 +32,7 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final ReviewRepository reviewRepository;
     private final FlavourRepository flavourRepository;
+    private final ImageRepository imageRepository;
 
     private final ProductMapper productMapper;
     private final ReviewMapper reviewMapper;
@@ -109,19 +112,38 @@ public class ProductService {
     }
 
     public ProductDto upload(MultipartFile toUpload, UUID productId) {
-        String uuid = fileStorage.upload(toUpload);
+        // Upload file to MinIO and get the object ID
+        String minioObjectId = fileStorage.upload(toUpload);
+
+        // Get the product
         Product product = productRepository.findById(productId).orElseThrow(EntityNotFoundException::new);
-        product.setImageId(UUID.fromString(uuid));
+
+        // Create and save the Image entity
+        Image image = new Image(
+            minioObjectId,
+            toUpload.getOriginalFilename(),
+            toUpload.getContentType(),
+            toUpload.getSize(),
+            "products" // or get from MinioProperties if needed
+        );
+
+        // If product already has an image, delete the old one
+        if (product.getImage() != null) {
+            imageRepository.delete(product.getImage());
+        }
+
+        // Set the new image and save
+        product.setImage(image);
         return productMapper.toDto(productRepository.save(product));
     }
 
     public InputStream getProductImage(UUID productId) {
         Product product = productRepository.findById(productId).orElseThrow(EntityNotFoundException::new);
-        UUID imageId = product.getImageId();
-        if (imageId == null) {
+        Image image = product.getImage();
+        if (image == null) {
             throw new EntityNotFoundException("Product has no image");
         }
-        return fileStorage.load(imageId.toString());
+        return fileStorage.load(image.getMinioObjectId());
     }
 
     public Product findById(UUID id) {

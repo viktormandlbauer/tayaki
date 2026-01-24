@@ -10,15 +10,16 @@
             type="text"
             class="form-control form-control-sm"
             placeholder="Search products..."
+            style="max-width: 300px"
           />
         </div>
 
-        <!-- Add / edit product form (simple demo) -->
+        <!-- Add / edit product form -->
         <section class="mb-4">
-          <h2 class="h6 mb-3">Add new product</h2>
-          <form @submit.prevent="addProduct">
-            <div class="row g-2">
-              <div class="col-md-4">
+          <h2 class="h6 mb-3">{{ editMode ? 'Edit Product' : 'Add New Product' }}</h2>
+          <form @submit.prevent="saveProduct">
+            <div class="row g-2 mb-2">
+              <div class="col-md-6">
                 <input
                   v-model="newProduct.name"
                   type="text"
@@ -27,6 +28,17 @@
                   required
                 />
               </div>
+              <div class="col-md-6">
+                <textarea
+                  v-model="newProduct.description"
+                  class="form-control form-control-sm"
+                  placeholder="Description"
+                  rows="1"
+                  required
+                ></textarea>
+              </div>
+            </div>
+            <div class="row g-2">
               <div class="col-md-3">
                 <input
                   v-model.number="newProduct.price"
@@ -40,59 +52,99 @@
               </div>
               <div class="col-md-3">
                 <select
-                  v-model="newProduct.status"
+                  v-model="newProduct.flavour"
                   class="form-select form-select-sm"
                   required
                 >
-                  <option value="active">Active</option>
-                  <option value="hidden">Hidden</option>
-                  <option value="archived">Archived</option>
+                  <option value="" disabled>Select flavour</option>
+                  <option v-for="flavour in flavours" :key="flavour.id" :value="flavour.name">
+                    {{ flavour.name }}
+                  </option>
                 </select>
               </div>
+              <div class="col-md-4">
+                <input
+                  type="file"
+                  ref="imageInput"
+                  class="form-control form-control-sm"
+                  accept="image/*"
+                  @change="handleImageSelect"
+                />
+              </div>
               <div class="col-md-2 d-grid">
-                <button type="submit" class="btn btn-sm btn-primary">
-                  Add
+                <button type="submit" class="btn btn-sm btn-primary" :disabled="loading">
+                  {{ loading ? 'Saving...' : (editMode ? 'Update' : 'Add') }}
                 </button>
               </div>
             </div>
+            <div v-if="editMode" class="mt-2">
+              <button type="button" class="btn btn-sm btn-secondary" @click="cancelEdit">
+                Cancel Edit
+              </button>
+            </div>
           </form>
         </section>
+
+        <!-- Loading state -->
+        <div v-if="loading && !products.length" class="text-center py-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+        </div>
+
+        <!-- Error message -->
+        <div v-if="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+          {{ error }}
+          <button type="button" class="btn-close" @click="error = null"></button>
+        </div>
+
+        <!-- Success message -->
+        <div v-if="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+          {{ successMessage }}
+          <button type="button" class="btn-close" @click="successMessage = null"></button>
+        </div>
 
         <!-- Product list -->
         <div class="table-responsive">
           <table class="table align-middle mb-0">
             <thead>
             <tr>
+              <th scope="col">Image</th>
               <th scope="col">Product</th>
+              <th scope="col">Flavour</th>
               <th scope="col" class="text-center">Price</th>
-              <th scope="col" class="text-center">Status</th>
               <th scope="col" class="text-end">Actions</th>
             </tr>
             </thead>
             <tbody>
             <tr v-for="product in filteredProducts" :key="product.id">
               <td>
+                <img
+                  v-if="product.id"
+                  :src="getProductImageUrl(product.id)"
+                  alt="Product image"
+                  class="img-thumbnail"
+                  style="width: 60px; height: 60px; object-fit: cover"
+                  @error="handleImageError"
+                />
+                <div v-else class="bg-secondary" style="width: 60px; height: 60px"></div>
+              </td>
+              <td>
                 <div class="fw-semibold">{{ product.name }}</div>
-                <small class="text-muted">
-                  ID: {{ product.id }}
-                </small>
+                <small class="text-muted">{{ product.description }}</small>
+              </td>
+              <td>
+                <span class="badge bg-info-subtle text-info">{{ product.flavour }}</span>
               </td>
               <td class="text-center">
                 {{ formatPrice(product.price) }}
               </td>
-              <td class="text-center">
-                  <span
-                    class="badge"
-                    :class="statusClass(product.status)"
-                  >
-                    {{ product.status }}
-                  </span>
-              </td>
               <td class="text-end">
                 <button
                   type="button"
-                  class="btn btn-sm btn-outline-secondary me-1"
+                  class="btn btn-sm btn-outline-primary me-1"
                   @click="editProduct(product)"
+                  :disabled="loading"
                 >
                   Edit
                 </button>
@@ -100,13 +152,14 @@
                   type="button"
                   class="btn btn-sm btn-outline-danger"
                   @click="deleteProduct(product)"
+                  :disabled="loading"
                 >
                   Delete
                 </button>
               </td>
             </tr>
-            <tr v-if="filteredProducts.length === 0">
-              <td colspan="4" class="text-center text-muted py-4">
+            <tr v-if="filteredProducts.length === 0 && !loading">
+              <td colspan="5" class="text-center text-muted py-4">
                 No products found.
               </td>
             </tr>
@@ -119,97 +172,190 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
+/* eslint-disable no-undef */
+import { computed, onMounted, ref } from "vue"
+import { products as productsApi, flavours as flavoursApi } from "@/api/products"
 
-const search = ref("");
-
-// Demo products data
-const products = ref([
-  {
-    id: 1,
-    name: "Cheesy Taiyaki",
-    price: 9.99,
-    status: "active",
-  },
-  {
-    id: 2,
-    name: "Classic Red Bean Taiyaki",
-    price: 8.49,
-    status: "active",
-  },
-  {
-    id: 3,
-    name: "Matcha Cream Taiyaki",
-    price: 9.49,
-    status: "hidden",
-  },
-  {
-    id: 4,
-    name: "Seasonal Strawberry Taiyaki",
-    price: 10.99,
-    status: "archived",
-  },
-]);
+const search = ref("")
+const products = ref([])
+const flavours = ref([])
+const loading = ref(false)
+const error = ref(null)
+const successMessage = ref(null)
+const editMode = ref(false)
+const selectedImage = ref(null)
+const imageInput = ref(null)
 
 const newProduct = ref({
   name: "",
+  description: "",
   price: null,
-  status: "active",
-});
+  flavour: "",
+})
+
+// Load products and flavours on mount
+onMounted(async () => {
+  await loadProducts()
+  await loadFlavours()
+})
+
+const loadProducts = async () => {
+  try {
+    loading.value = true
+    error.value = null
+    products.value = await productsApi.getAll()
+  } catch (err) {
+    error.value = "Failed to load products: " + (err.response?.data?.message || err.message)
+    console.error("Error loading products:", err)
+  } finally {
+    loading.value = false
+  }
+}
+
+const loadFlavours = async () => {
+  try {
+    flavours.value = await flavoursApi.getAll()
+  } catch (err) {
+    console.error("Error loading flavours:", err)
+  }
+}
 
 const filteredProducts = computed(() => {
+  if (!search.value) return products.value
+
+  const searchLower = search.value.toLowerCase()
   return products.value.filter((p) =>
-    !search.value
-      ? true
-      : p.name.toLowerCase().includes(search.value.toLowerCase())
-  );
-});
+    p.name.toLowerCase().includes(searchLower) ||
+    p.description.toLowerCase().includes(searchLower) ||
+    p.flavour.toLowerCase().includes(searchLower)
+  )
+})
 
-const formatPrice = (value) => `${value.toFixed(2)} €`;
-
-const statusClass = (status) => {
-  switch (status) {
-    case "active":
-      return "bg-success-subtle text-success";
-    case "hidden":
-      return "bg-warning-subtle text-warning";
-    case "archived":
-      return "bg-secondary-subtle text-secondary";
-    default:
-      return "bg-secondary-subtle text-secondary";
+const formatPrice = (value) => {
+  if (typeof value === 'number') {
+    return `${value.toFixed(2)} €`
   }
-};
+  return `${parseFloat(value).toFixed(2)} €`
+}
 
-const addProduct = () => {
-  const id =
-    products.value.length > 0
-      ? Math.max(...products.value.map((p) => p.id)) + 1
-      : 1;
+const handleImageSelect = (event) => {
+  const file = event.target.files[0]
+  if (file) {
+    selectedImage.value = file
+  }
+}
 
-  products.value.push({
-    id,
-    name: newProduct.value.name,
-    price: newProduct.value.price || 0,
-    status: newProduct.value.status || "active",
-  });
+const saveProduct = async () => {
+  try {
+    loading.value = true
+    error.value = null
+    successMessage.value = null
 
-  // reset form
-  newProduct.value = {
-    name: "",
-    price: null,
-    status: "active",
-  };
-};
+    let savedProduct
+
+    if (editMode.value) {
+      // Update existing product
+      savedProduct = await productsApi.update(newProduct.value.id, {
+        name: newProduct.value.name,
+        description: newProduct.value.description,
+        price: newProduct.value.price,
+        flavour: newProduct.value.flavour,
+      })
+      successMessage.value = "Product updated successfully!"
+    } else {
+      // Create new product
+      savedProduct = await productsApi.create({
+        name: newProduct.value.name,
+        description: newProduct.value.description,
+        price: newProduct.value.price,
+        flavour: newProduct.value.flavour,
+      })
+      successMessage.value = "Product created successfully!"
+    }
+
+    // Upload image if selected
+    if (selectedImage.value && savedProduct.id) {
+      try {
+        await productsApi.uploadImage(savedProduct.id, selectedImage.value)
+        successMessage.value += " Image uploaded successfully!"
+      } catch (imgErr) {
+        console.error("Error uploading image:", imgErr)
+        error.value = "Product saved but image upload failed: " + (imgErr.response?.data?.message || imgErr.message)
+      }
+    }
+
+    // Reload products and reset form
+    await loadProducts()
+    resetForm()
+  } catch (err) {
+    error.value = "Failed to save product: " + (err.response?.data?.message || err.message)
+    console.error("Error saving product:", err)
+  } finally {
+    loading.value = false
+  }
+}
 
 const editProduct = (product) => {
-  console.log("Edit product", product);
-  alert(`Edit product "${product.name}" (demo).`);
-};
+  editMode.value = true
+  newProduct.value = {
+    id: product.id,
+    name: product.name,
+    description: product.description,
+    price: product.price,
+    flavour: product.flavour,
+  }
+  selectedImage.value = null
+  if (imageInput.value) {
+    imageInput.value.value = ""
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" })
+}
 
-const deleteProduct = (product) => {
-  if (!confirm(`Delete product "${product.name}"?`)) return;
-  products.value = products.value.filter((p) => p.id !== product.id);
-};
+const cancelEdit = () => {
+  resetForm()
+}
+
+const deleteProduct = async (product) => {
+  if (!confirm(`Delete product "${product.name}"?`)) return
+
+  try {
+    loading.value = true
+    error.value = null
+    successMessage.value = null
+
+    await productsApi.delete(product.id)
+    successMessage.value = "Product deleted successfully!"
+    await loadProducts()
+  } catch (err) {
+    error.value = "Failed to delete product: " + (err.response?.data?.message || err.message)
+    console.error("Error deleting product:", err)
+  } finally {
+    loading.value = false
+  }
+}
+
+const resetForm = () => {
+  editMode.value = false
+  newProduct.value = {
+    name: "",
+    description: "",
+    price: null,
+    flavour: "",
+  }
+  selectedImage.value = null
+  if (imageInput.value) {
+    imageInput.value.value = ""
+  }
+}
+
+const getProductImageUrl = (productId) => {
+  return productsApi.getImageUrl(productId)
+}
+
+const handleImageError = (event) => {
+  // Set a placeholder or hide the image on error
+  event.target.style.display = "none"
+}
 </script>
 
 <style scoped>
