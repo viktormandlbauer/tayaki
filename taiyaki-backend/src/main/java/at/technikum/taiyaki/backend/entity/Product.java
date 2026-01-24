@@ -25,6 +25,9 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Column(nullable = false)
+    private UUID imageId;
+
     @Column(unique = true, nullable = false)
     private String name;
 

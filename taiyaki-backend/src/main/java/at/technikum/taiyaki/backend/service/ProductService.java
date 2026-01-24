@@ -12,12 +12,14 @@ import at.technikum.taiyaki.backend.mappers.ReviewMapper;
 import at.technikum.taiyaki.backend.repository.FlavourRepository;
 import at.technikum.taiyaki.backend.repository.ProductRepository;
 import at.technikum.taiyaki.backend.repository.ReviewRepository;
+import at.technikum.taiyaki.backend.storage.FileStorage;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
-
+import java.io.InputStream;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,6 +35,7 @@ public class ProductService {
     private final ReviewMapper reviewMapper;
     private final FlavourMapper flavourMapper;
 
+    private final FileStorage fileStorage;
 
     public List<ProductDto> getAll() {
         return productMapper.toDto(productRepository.findAll());
@@ -103,5 +106,25 @@ public class ProductService {
 
     public ProductDto getProduct(UUID productId) {
         return this.productMapper.toDto(productRepository.findById(productId).orElse(null));
+    }
+
+    public ProductDto upload(MultipartFile toUpload, UUID productId) {
+        String uuid = fileStorage.upload(toUpload);
+        Product product = productRepository.findById(productId).orElseThrow(EntityNotFoundException::new);
+        product.setImageId(UUID.fromString(uuid));
+        return productMapper.toDto(productRepository.save(product));
+    }
+
+    public InputStream getProductImage(UUID productId) {
+        Product product = productRepository.findById(productId).orElseThrow(EntityNotFoundException::new);
+        UUID imageId = product.getImageId();
+        if (imageId == null) {
+            throw new EntityNotFoundException("Product has no image");
+        }
+        return fileStorage.load(imageId.toString());
+    }
+
+    public Product findById(UUID id) {
+        return productRepository.findById(id).orElseThrow(EntityNotFoundException::new);
     }
 }

@@ -10,12 +10,12 @@ spring:
     hibernate:
       ddl-auto: update
 
-  minio:
-    url: ${MINIO_URL}
-    port: 9000
-    user: ${MINIO_USER}
-    password: ${MINIO_PASSWORD}
-    bucket: files
+minio:
+  url: ${MINIO_URL}
+  port: 9000
+  user: ${MINIO_USER}
+  password: ${MINIO_PASSWORD}
+  bucket: files
 
 security:
   jwt:
