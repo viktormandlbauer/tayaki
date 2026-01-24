@@ -1,0 +1,10 @@
+# Rules for all bots
+User-agent: *
+Disallow: /cgi-bin/
+Disallow: /temp/
+Allow: /images/
+Sitemap: https://www.taiyaki.at/sitemap.xml
+
+# Specific rule for Googlebot
+User-agent: Googlebot
+Disallow: /private-area/

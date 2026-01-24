@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -35,16 +36,19 @@ public class ProductController {
     }
 
     @PostMapping
+   @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ProductDto createProduct (@RequestBody @Valid ProductDto productDto) {
         return productService.createProduct(productDto);
     }
 
     @DeleteMapping("/{productId}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public void deleteProduct (@PathVariable UUID productId) {
         productService.deleteProduct(productId);
     }
 
     @PutMapping("/{productId}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ProductDto UpdateProduct (@PathVariable UUID productId, @RequestBody @Valid ProductDto productDto) {
         return productService.updateProduct(productId, productDto);
     }
@@ -80,6 +84,7 @@ public class ProductController {
 
     @PostMapping("/flavours")
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public FlavourDto addFlavour (@RequestBody @Valid FlavourDto flavourDto) {
         return productService.addFlavour(flavourDto);
     }
