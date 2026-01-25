@@ -218,7 +218,7 @@ const loading = ref(false);
 const saving = ref(false);
 const uploading = ref(false);
 const users = ref([]);
-const defaultAvatar = "https://via.placeholder.com/100/cccccc/666666?text=No+Image";
+const defaultAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-size='14' fill='%23999'%3ENo Image%3C/text%3E%3C/svg%3E";
 
 const userModalEl = ref(null);
 let userModalInstance = null;

@@ -381,7 +381,7 @@ const country = ref("");
 const userImageId = ref(null);
 const uploadingPicture = ref(false);
 const profilePictureInput = ref(null);
-const defaultAvatar = "https://via.placeholder.com/150/cccccc/666666?text=No+Image";
+const defaultAvatar = "src/assets/images/a_placeholder.jpg";
 
 const profilePictureUrl = computed(() => {
   const userId = getSub();
@@ -453,9 +453,6 @@ onBeforeUnmount(() => {
   errorModalInstance = null;
 });
 
-function handleImageError(event) {
-  event.target.src = defaultAvatar;
-}
 
 /** ===== Load profile ===== */
 async function loadProfile() {
