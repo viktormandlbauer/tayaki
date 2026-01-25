@@ -25,5 +25,5 @@ The repository is organized to clearly separate concerns such as:
 3. Configure environment variables as required
 4. Configure Docker file as required
 5. Start the application
-- Frontend: npm run dev in the console
-- Backend: Start project via IDE
+    - Frontend: npm run dev in the console
+    - Backend: Start project via IDE
