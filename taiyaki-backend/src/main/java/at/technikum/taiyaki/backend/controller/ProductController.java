@@ -117,4 +117,21 @@ public class ProductController {
     public FlavourDto addFlavour(@RequestBody @Valid FlavourDto flavourDto) {
         return productService.addFlavour(flavourDto);
     }
+
+    @GetMapping("/flavours/{flavourId}")
+    public FlavourDto getFlavourById(@PathVariable UUID flavourId) {
+        return productService.getFlavour(flavourId);
+    }
+
+    @PutMapping("/flavours/{flavourId}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public FlavourDto updateFlavour(@PathVariable UUID flavourId, @RequestBody @Valid FlavourDto flavourDto) {
+        return productService.updateFlavour(flavourId, flavourDto);
+    }
+
+    @DeleteMapping("/flavours/{flavourId}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public void deleteFlavour(@PathVariable UUID flavourId) {
+        productService.deleteFlavour(flavourId);
+    }
 }

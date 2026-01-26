@@ -97,6 +97,16 @@ export const flavours = {
   },
 
   /**
+   * Get a single flavour by ID
+   * @param {string} flavourId - The flavour UUID
+   * @returns {Promise<Object>} Flavour details
+   */
+  async getById(flavourId) {
+    const res = await http.get(`/api/products/flavours/${flavourId}`)
+    return res.data
+  },
+
+  /**
    * Create a new flavour
    * @param {Object} flavourData - Flavour data (name)
    * @returns {Promise<Object>} Created flavour
@@ -104,6 +114,26 @@ export const flavours = {
   async create(flavourData) {
     const res = await http.post("/api/products/flavours", flavourData)
     return res.data
+  },
+
+  /**
+   * Update an existing flavour
+   * @param {string} flavourId - The flavour UUID
+   * @param {Object} flavourData - Updated flavour data
+   * @returns {Promise<Object>} Updated flavour
+   */
+  async update(flavourId, flavourData) {
+    const res = await http.put(`/api/products/flavours/${flavourId}`, flavourData)
+    return res.data
+  },
+
+  /**
+   * Delete a flavour
+   * @param {string} flavourId - The flavour UUID
+   * @returns {Promise<void>}
+   */
+  async delete(flavourId) {
+    await http.delete(`/api/products/flavours/${flavourId}`)
   },
 }
 

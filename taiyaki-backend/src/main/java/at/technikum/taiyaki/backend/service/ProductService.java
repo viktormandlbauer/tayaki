@@ -95,6 +95,25 @@ public class ProductService {
         return flavourMapper.toDto(flavour);
     }
 
+    public FlavourDto getFlavour(UUID flavourId) {
+        Flavour flavour = flavourRepository.findById(flavourId)
+                .orElseThrow(() -> new EntityNotFoundException("Flavour not found with id: " + flavourId));
+        return flavourMapper.toDto(flavour);
+    }
+
+    public FlavourDto updateFlavour(UUID flavourId, @Valid FlavourDto flavourDto) {
+        Flavour flavour = flavourRepository.findById(flavourId)
+                .orElseThrow(() -> new EntityNotFoundException("Flavour not found with id: " + flavourId));
+        flavour.setName(flavourDto.getName());
+        return flavourMapper.toDto(flavourRepository.save(flavour));
+    }
+
+    public void deleteFlavour(UUID flavourId) {
+        Flavour flavour = flavourRepository.findById(flavourId)
+                .orElseThrow(() -> new EntityNotFoundException("Flavour not found with id: " + flavourId));
+        flavourRepository.delete(flavour);
+    }
+
     public void deleteProductReview(UUID reviewId) {
         Review review = reviewRepository.findById(reviewId).orElseThrow(EntityNotFoundException::new);
         reviewRepository.delete(review);

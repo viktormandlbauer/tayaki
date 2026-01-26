@@ -25,6 +25,12 @@
               Manage products
             </RouterLink>
             <RouterLink
+              to="/admin/flavours"
+              class="btn btn-sm btn-outline-primary"
+            >
+              Manage flavours
+            </RouterLink>
+            <RouterLink
               to="/admin/orders"
               class="btn btn-sm btn-outline-primary"
             >
@@ -137,9 +143,15 @@
               <div class="d-grid gap-2">
                 <RouterLink
                   to="/admin/products"
-                  class="btn btn-primary btn-sm"
+                  class="btn btn-outline-primary btn-sm"
                 >
                   ➕ Add new product
+                </RouterLink>
+                <RouterLink
+                  to="/admin/flavours"
+                  class="btn btn-outline-primary btn-sm"
+                >
+                  🍦 Manage flavours
                 </RouterLink>
                 <RouterLink
                   to="/admin/users"
