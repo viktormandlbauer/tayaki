@@ -25,14 +25,14 @@
           ></i>
         </div>
       </div>
-
+      -->
       <div class="card-body d-flex flex-column">
         <div class="d-flex justify-content-between align-items-baseline mb-2">
           <span class="fs-5 text-dark">{{ title }}</span>
           <span class="fw-semibold fs-5 text-dark">{{ price.toFixed(2) }} €</span>
         </div>
 
-      Size selector
+      <!-- Size selector
       <div class="d-flex flex-wrap gap-2 mt-2 mb-3">
         <button
           v-for="(size, index) in sizes"
