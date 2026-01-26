@@ -3,17 +3,22 @@ package at.technikum.taiyaki.backend.controller;
 import at.technikum.taiyaki.backend.dto.UserDto;
 import at.technikum.taiyaki.backend.dto.profile.UpdateProfileDto;
 import at.technikum.taiyaki.backend.entity.Image;
+import at.technikum.taiyaki.backend.entity.User;
 import at.technikum.taiyaki.backend.repository.ImageRepository;
+import at.technikum.taiyaki.backend.security.UserPrincipal;
 import at.technikum.taiyaki.backend.service.UserService;
 import at.technikum.taiyaki.backend.storage.FileStorage;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -31,6 +36,8 @@ public class UserController {
     private final FileStorage fileStorage;
     private final ImageRepository imageRepository;
 
+    private final Logger logger = LoggerFactory.getLogger(UserController.class);
+
     @GetMapping
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public List<UserDto> getAllUsers(){
@@ -40,7 +47,7 @@ public class UserController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public UserDto getUserById(@PathVariable UUID id) {
-        return userService.getUserById(id).orElse(null);
+        return userService.getUserDtoById(id).orElse(null);
     }
 
     @DeleteMapping("/{id}")
@@ -88,6 +95,12 @@ public class UserController {
                     file.getContentType(), file.getSize(), "files");
             Image savedImage = imageRepository.save(image);
 
+
+            UserPrincipal userPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+            User user = userService.findByIdentifier(userPrincipal.getUsername());
+            userService.updateUserImage(user.getId(), savedImage.getId());
+
             return ResponseEntity.ok(Map.of(
                     "status", "success",
                     "message", "Image uploaded successfully",
@@ -103,13 +116,17 @@ public class UserController {
 
     @GetMapping("/{id}/image")
     public ResponseEntity<Resource> getUserImage(@PathVariable UUID id) {
-        UserDto user = userService.getUserById(id).orElse(null);
-        if (user == null || user.getImageId() == null) {
+
+        User user = userService.getUserById(id);
+
+        if (user == null || user.getImage() == null) {
+            logger.error("User or image not found for ID: {}", id);
             return ResponseEntity.notFound().build();
         }
 
-        Image image = imageRepository.findById(user.getImageId()).orElse(null);
+        Image image = imageRepository.findById(user.getImage().getId()).orElse(null);
         if (image == null) {
+            logger.error("Image not found for ID: {}", user.getImage().getId());
             return ResponseEntity.notFound().build();
         }
 

@@ -39,8 +39,12 @@ public class UserService {
         return userMapper.toDto(userRepository.findAll());
     }
 
-    public Optional<UserDto> getUserById(UUID id){
+    public Optional<UserDto> getUserDtoById(UUID id){
         return userRepository.findById(id).map(userMapper::toDto);
+    }
+
+    public User getUserById(UUID id){
+        return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(id.toString()));
     }
 
     public ProfileDto getUserProfile(UUID id){
@@ -144,5 +148,14 @@ public class UserService {
         else {
             return userRepository.findByUsername(identifier);
         }
+    }
+
+    public boolean updateUserImage(UUID id, UUID imageId) {
+        User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(id.toString()));
+        Image image = imageRepository.findById(imageId).orElse(null);
+        if (image == null) return false;
+        user.setImage(image);
+        userRepository.save(user);
+        return true;
     }
 }

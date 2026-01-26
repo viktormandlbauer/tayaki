@@ -60,7 +60,7 @@ public class UserServiceTest {
         when(userMapper.toDto(user)).thenReturn(userDto);
 
         // when/act
-        Optional<UserDto> result = userService.getUserById(user.getId());
+        Optional<UserDto> result = userService.getUserDtoById(user.getId());
 
         // then/assert
         assertThat(result).contains(userDto);
