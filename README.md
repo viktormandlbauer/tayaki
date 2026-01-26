@@ -1,13 +1,12 @@
 # Welcome to Taiyaki Webshop
 ## Overview
-The Taiyaki Webshop is a web-based e-commerce application that allows customers to browse and purchase taiyaki products online. The platform supports user registration and authentication, order placement and administrative management of products and users.
+The Taiyaki Webshop is a web-based e-commerce application that allows customers to browse taiyaki products online. The platform supports user registration, authentication and administrative management of products and users.
 
 ## Features
 ### Customer features
 - Browse available taiyaki products
 - Create a user account
 - Authenticate via login/logout
-- Purchase taiyaki products
 - View personal account information
 
 ### Administrative features
