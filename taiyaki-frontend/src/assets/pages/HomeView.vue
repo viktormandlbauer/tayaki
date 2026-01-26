@@ -26,81 +26,74 @@
 
     <!-- Products below hero (page becomes scrollable) -->
     <section class="mb-5">
+      <!-- Loading state -->
+      <div v-if="loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted">Loading delicious taiyaki...</p>
+      </div>
 
-      <div class="row g-4">
+      <!-- Error state -->
+      <div v-else-if="error" class="alert alert-danger" role="alert">
+        {{ error }}
+      </div>
+
+      <!-- Products grid -->
+      <div v-else class="row g-4">
         <div
           v-for="product in products"
           :key="product.id"
           class="col-12 col-sm-6 col-lg-4"
         >
           <ProductCard
-            :title="product.title"
-            :price="product.price"
-            :rating="product.rating"
+            :product-id="product.id"
+            :title="product.name"
+            :price="parseFloat(product.price)"
+            :rating="4"
+            :image="getProductImageUrl(product.id)"
           />
         </div>
+      </div>
+
+      <!-- Empty state -->
+      <div v-if="!loading && !error && products.length === 0" class="text-center py-5">
+        <p class="text-muted">No products available at the moment.</p>
       </div>
     </section>
   </div>
 </template>
 
 <script setup>
+import { ref, onMounted } from "vue";
 import ProductCard from "@/components/ProductCard.vue";
+import { products as productsApi } from "@/api/products";
 
-const products = [
-  {
-    id: 1,
-    title: "Cheesy Taiyaki",
-    price: 9.99,
-    rating: 4,
-  },
-  {
-    id: 2,
-    title: "Classic Red Bean",
-    price: 8.49,
-    rating: 5,
-  },
-  {
-    id: 3,
-    title: "Custard Dream",
-    price: 8.99,
-    rating: 4,
-  },
-  {
-    id: 1,
-    title: "Cheesy Taiyaki",
-    price: 9.99,
-    rating: 4,
-  },
-  {
-    id: 2,
-    title: "Classic Red Bean",
-    price: 8.49,
-    rating: 5,
-  },
-  {
-    id: 3,
-    title: "Custard Dream",
-    price: 8.99,
-    rating: 4,
-  },
-  {
-    id: 1,
-    title: "Cheesy Taiyaki",
-    price: 9.99,
-    rating: 4,
-  },
-  {
-    id: 2,
-    title: "Classic Red Bean",
-    price: 8.49,
-    rating: 5,
-  },
-  {
-    id: 3,
-    title: "Custard Dream",
-    price: 8.99,
-    rating: 4,
-  },
-];
+const products = ref([]);
+const loading = ref(false);
+const error = ref(null);
+
+// Fetch products from the backend
+const loadProducts = async () => {
+  try {
+    loading.value = true;
+    error.value = null;
+    products.value = await productsApi.getAll();
+  } catch (err) {
+    error.value = "Failed to load products: " + (err.response?.data?.message || err.message);
+    console.error("Error loading products:", err);
+  } finally {
+    loading.value = false;
+  }
+};
+
+// Get product image URL
+const getProductImageUrl = (productId) => {
+  return productsApi.getImageUrl(productId);
+};
+
+// Load products when component mounts
+onMounted(() => {
+  loadProducts();
+});
 </script>

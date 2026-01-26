@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Setter
@@ -27,6 +28,10 @@ public class ReviewDto {
     @Min(1)
     @Max(5)
     private int rating;
+
+    private UUID imageId;
+
+    private LocalDateTime createdDate;
 
     public ReviewDto(UUID id, int rating, String reviewText, String reviewTitle) {
         this.id = id;

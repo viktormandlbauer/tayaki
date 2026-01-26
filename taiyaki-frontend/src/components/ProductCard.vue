@@ -1,32 +1,36 @@
 <template>
-  <div class="card product-card h-100 border-0 shadow-sm">
-    <!-- Image + rating -->
-    <div class="product-image-wrapper position-relative">
-      <img
-        :src="image"
-        :alt="title"
-        class="product-image w-100"
-      />
+  <RouterLink
+    :to="productId ? `/products/${productId}` : '#'"
+    class="text-decoration-none"
+  >
+    <div class="card product-card h-100 border-0 shadow-sm clickable-card">
+      <!-- Image + rating -->
+      <div class="product-image-wrapper position-relative">
+        <img
+          :src="image"
+          :alt="title"
+          class="product-image w-100"
+        />
 
-      <!-- Rating overlay -->
-      <div
-        class="rating-box bg-white px-3 py-2 position-absolute translate-middle-y shadow-sm d-inline-flex"
-        style="left: 0.75rem; bottom: 0;"
-      >
-        <i
-          v-for="i in 5"
-          :key="i"
-          class="bi me-1"
-          :class="i <= rating ? 'bi-star-fill text-warning' : 'bi-star-fill text-secondary opacity-25'"
-        ></i>
+        <!-- Rating overlay -->
+        <div
+          class="rating-box bg-white px-3 py-2 position-absolute translate-middle-y shadow-sm d-inline-flex"
+          style="left: 0.75rem; bottom: 0;"
+        >
+          <i
+            v-for="i in 5"
+            :key="i"
+            class="bi me-1"
+            :class="i <= rating ? 'bi-star-fill text-warning' : 'bi-star-fill text-secondary opacity-25'"
+          ></i>
+        </div>
       </div>
-    </div>
 
-    <div class="card-body d-flex flex-column">
-      <div class="d-flex justify-content-between align-items-baseline mb-2">
-        <span class="fs-5">{{ title }}</span>
-        <span class="fw-semibold fs-5">{{ price.toFixed(2) }} €</span>
-      </div>
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-baseline mb-2">
+          <span class="fs-5 text-dark">{{ title }}</span>
+          <span class="fw-semibold fs-5 text-dark">{{ price.toFixed(2) }} €</span>
+        </div>
 
       <!-- Size selector
       <div class="d-flex flex-wrap gap-2 mt-2 mb-3">
@@ -51,15 +55,22 @@
         <i class="bi bi-cart-plus me-2"></i>
         Add to cart
       </button> -->
+      </div>
     </div>
-  </div>
+  </RouterLink>
 </template>
 
 <script setup>
 import { ref } from "vue";
+import { RouterLink } from "vue-router";
 import defaultProductImage from "@/assets/images/taiyaki-default-product.jpg";
 
 const props = defineProps({
+  productId: {
+    type: String,
+    required: false,
+    default: null,
+  },
   title: {
     type: String,
     required: true,
@@ -105,6 +116,16 @@ const handleAddToCart = () => {
   height: 220px; /* adjust as you like */
   object-fit: cover;
   display: block;
+}
+
+.clickable-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.clickable-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.15) !important;
 }
 
 .size-pill {
