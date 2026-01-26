@@ -31,6 +31,7 @@
           <span class="fs-5 text-dark">{{ title }}</span>
           <span class="fw-semibold fs-5 text-dark">{{ price.toFixed(2) }} €</span>
         </div>
+      </div>
 
       <!-- Size selector
       <div class="d-flex flex-wrap gap-2 mt-2 mb-3">
