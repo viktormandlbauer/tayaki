@@ -12,7 +12,7 @@
           class="product-image w-100"
         />
 
-        <!-- Rating overlay -->
+        <!-- Rating overlay
         <div
           class="rating-box bg-white px-3 py-2 position-absolute translate-middle-y shadow-sm d-inline-flex"
           style="left: 0.75rem; bottom: 0;"
@@ -32,7 +32,7 @@
           <span class="fw-semibold fs-5 text-dark">{{ price.toFixed(2) }} €</span>
         </div>
 
-      <!-- Size selector
+      Size selector
       <div class="d-flex flex-wrap gap-2 mt-2 mb-3">
         <button
           v-for="(size, index) in sizes"
