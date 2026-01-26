@@ -37,7 +37,6 @@
             :title="product.title"
             :price="product.price"
             :rating="product.rating"
-            :sizes="product.sizes"
           />
         </div>
       </div>
@@ -54,63 +53,54 @@ const products = [
     title: "Cheesy Taiyaki",
     price: 9.99,
     rating: 4,
-    sizes: ["3 pcs", "9 pcs", "24 pcs"],
   },
   {
     id: 2,
     title: "Classic Red Bean",
     price: 8.49,
     rating: 5,
-    sizes: ["3 pcs", "6 pcs", "12 pcs"],
   },
   {
     id: 3,
     title: "Custard Dream",
     price: 8.99,
     rating: 4,
-    sizes: ["3 pcs", "9 pcs", "24 pcs"],
   },
   {
     id: 1,
     title: "Cheesy Taiyaki",
     price: 9.99,
     rating: 4,
-    sizes: ["3 pcs", "9 pcs", "24 pcs"],
   },
   {
     id: 2,
     title: "Classic Red Bean",
     price: 8.49,
     rating: 5,
-    sizes: ["3 pcs", "6 pcs", "12 pcs"],
   },
   {
     id: 3,
     title: "Custard Dream",
     price: 8.99,
     rating: 4,
-    sizes: ["3 pcs", "9 pcs", "24 pcs"],
   },
   {
     id: 1,
     title: "Cheesy Taiyaki",
     price: 9.99,
     rating: 4,
-    sizes: ["3 pcs", "9 pcs", "24 pcs"],
   },
   {
     id: 2,
     title: "Classic Red Bean",
     price: 8.49,
     rating: 5,
-    sizes: ["3 pcs", "6 pcs", "12 pcs"],
   },
   {
     id: 3,
     title: "Custard Dream",
     price: 8.99,
     rating: 4,
-    sizes: ["3 pcs", "9 pcs", "24 pcs"],
   },
 ];
 </script>

@@ -42,7 +42,7 @@
         </button>
       </div>
 
-      <!-- Add to cart button -->
+      <!-- Add to cart button
       <button
         type="button"
         class="btn btn-primary w-100 mt-auto"
@@ -50,7 +50,7 @@
       >
         <i class="bi bi-cart-plus me-2"></i>
         Add to cart
-      </button>
+      </button> -->
     </div>
   </div>
 </template>

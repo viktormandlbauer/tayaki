@@ -44,7 +44,7 @@
 
         <!-- Right: cart → profile → logout -->
         <div class="d-flex align-items-center gap-3">
-          <!-- Cart (always visible) -->
+          <!-- Cart (always visible)
           <RouterLink
             class="nav-link position-relative p-0"
             to="/cart"
@@ -57,7 +57,7 @@
               0
               <span class="visually-hidden">items in cart</span>
             </span>
-          </RouterLink>
+          </RouterLink> -->
 
           <!-- Profile (always visible) -->
           <button
@@ -118,7 +118,7 @@ const leftNavItems = computed(() => {
   // Regular user links (logged in)
   if (isLoggedIn.value) {
     return [
-      { to: "/myorders", label: "My Orders" },
+      // { to: "/myorders", label: "My Orders" },
       { to: "/myreviews", label: "My Reviews" },
       { to: "/allergies", label: "Allergies" },
       { to: "/about", label: "About" },
