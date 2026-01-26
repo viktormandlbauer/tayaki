@@ -10,12 +10,27 @@ spring:
     hibernate:
       ddl-auto: update
 
-  minio:
-    url: ${MINIO_URL}
-    port: 9000
-    user: ${MINIO_USER}
-    password: ${MINIO_PASSWORD}
-    bucket: files
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+      file-size-threshold: 2MB
+
+server:
+  tomcat:
+    connection-timeout: 60000
+    max-http-form-post-size: 10MB
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
+
+minio:
+  url: ${MINIO_URL}
+  port: 9000
+  user: ${MINIO_USER}
+  password: ${MINIO_PASSWORD}
+  bucket: files
 
 security:
   jwt:

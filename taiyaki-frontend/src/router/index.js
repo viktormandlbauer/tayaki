@@ -71,6 +71,11 @@ const routes = [
     path: '/admin/orders',
     name: 'admin-orders',
     component: () => import('@/assets/pages/admin/OrderManagementView.vue'),
+  },
+  {
+    path: '/admin/flavours',
+    name: 'admin-flavours',
+    component: () => import('@/assets/pages/admin/FlavourManagementView.vue'),
   }
 ]
 

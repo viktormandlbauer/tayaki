@@ -5,6 +5,7 @@ import { useAuthStore } from "@/stores/auth"
 export const http = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:8080",
   headers: { "Content-Type": "application/json" },
+  timeout: 60000, // 60 seconds timeout for requests (especially for file uploads)
 })
 
 // Add auth token to authorization header
