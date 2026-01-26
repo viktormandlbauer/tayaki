@@ -381,15 +381,21 @@ const country = ref("");
 const userImageId = ref(null);
 const uploadingPicture = ref(false);
 const profilePictureInput = ref(null);
-const defaultAvatar = "src/assets/images/a_placeholder.jpg";
+const defaultAvatar = new URL('@/assets/images/a_placeholder.jpg', import.meta.url).href;
+const imageRefreshKey = ref(Date.now());
 
 const profilePictureUrl = computed(() => {
   const userId = getSub();
-  if (userImageId.value && userId) {
-    return users.getImageUrl(userId);
+  if (userId) {
+    // Add cache-busting parameter to force image refresh
+    return `${users.getImageUrl(userId)}?t=${imageRefreshKey.value}`;
   }
   return null;
 });
+
+const handleImageError = (event) => {
+  event.target.src = defaultAvatar;
+};
 
 // payment methods (demo)
 const cardBrand = ref("Visa");
@@ -504,6 +510,8 @@ async function handleProfilePictureUpload(event) {
       const userId = getSub();
       await users.update(userId, { imageId: uploadResponse.imageId });
       userImageId.value = uploadResponse.imageId;
+      // Force image refresh by updating the cache-busting key
+      imageRefreshKey.value = Date.now();
       setMsg("", "Profile picture updated successfully!");
     }
   } catch (err) {
