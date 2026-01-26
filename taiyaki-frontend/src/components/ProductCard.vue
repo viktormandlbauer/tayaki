@@ -28,7 +28,7 @@
         <span class="fw-semibold fs-5">{{ price.toFixed(2) }} €</span>
       </div>
 
-      <!-- Size selector -->
+      <!-- Size selector
       <div class="d-flex flex-wrap gap-2 mt-2 mb-3">
         <button
           v-for="(size, index) in sizes"
@@ -42,7 +42,7 @@
         </button>
       </div>
 
-      <!-- Add to cart button
+      Add to cart button
       <button
         type="button"
         class="btn btn-primary w-100 mt-auto"
