@@ -1,5 +1,5 @@
 <template>
-  <InfoPage
+  <InfoContentBox
     title="About Us"
     subtitle="A bite of Japan in every smile."
   >
@@ -75,9 +75,9 @@
         and creating new flavours for you to love.
       </p>
     </section>
-  </InfoPage>
+  </InfoContentBox>
 </template>
 
 <script setup>
-import InfoPage from "@/components/organisms/InfoPage.vue";
+import InfoContentBox from "@/components/molecules/InfoContentBox.vue";
 </script>

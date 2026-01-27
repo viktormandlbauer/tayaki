@@ -44,9 +44,9 @@
 import { ref, watch } from "vue";
 import { useAuthStore } from "@/stores/auth";
 
-import LoginForm from "@/components/auth/LoginForm.vue";
-import RegisterForm from "@/components/auth/RegisterForm.vue";
-import AuthTabs from "@/components/auth/AuthTabs.vue";
+import LoginForm from "@/components/molecules/auth/LoginForm.vue";
+import RegisterForm from "@/components/molecules/auth/RegisterForm.vue";
+import AuthTabs from "@/components/molecules/auth/AuthTabs.vue";
 
 const auth = useAuthStore();
 

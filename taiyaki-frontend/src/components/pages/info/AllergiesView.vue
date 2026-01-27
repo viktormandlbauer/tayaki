@@ -1,5 +1,5 @@
 <template>
-  <InfoPage
+  <InfoContentBox
     title="Allergies & Ingredients Information"
     subtitle="Please read carefully before buying."
   >
@@ -75,9 +75,9 @@
         Your well-being always comes first.
       </p>
     </section>
-  </InfoPage>
+  </InfoContentBox>
 </template>
 
 <script setup>
-import InfoPage from "@/components/organisms/InfoPage.vue";
+import InfoContentBox from "@/components/molecules/InfoContentBox.vue";
 </script>

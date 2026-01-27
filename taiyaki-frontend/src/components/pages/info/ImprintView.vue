@@ -1,5 +1,5 @@
 <template>
-  <InfoPage
+  <InfoContentBox
     title="Imprint (Impressum)"
     emoji="📄"
   >
@@ -61,9 +61,9 @@
       <p class="mb-1">Sakura Street 18</p>
       <p class="mb-0">10243 Berlin</p>
     </section>
-  </InfoPage>
+  </InfoContentBox>
 </template>
 
 <script setup>
-import InfoPage from "@/components/organisms/InfoPage.vue";
+import InfoContentBox from "@/components/molecules/InfoContentBox.vue";
 </script>

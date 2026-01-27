@@ -1,14 +1,14 @@
 <script setup>
-import InfoPage from '@/components/organisms/InfoPage.vue'
+import InfoContentBox from '@/components/molecules/InfoContentBox.vue'
 </script>
 
 <template>
-  <InfoPage
+  <InfoContentBox
     title="404 - Page Not Found"
     subtitle="The page you are looking for does not exist, or you do not have permission to access it."
   >
     <router-link to="/" class="btn btn-primary">Back to home</router-link>
-  </InfoPage>
+  </InfoContentBox>
 </template>
 
 <style scoped></style>
