@@ -13,6 +13,11 @@ const routes = [
     component: () => import('@/assets/pages/shopping/ProductsView.vue'),
   },
   {
+    path: '/products/:id',
+    name: 'product-detail',
+    component: () => import('@/assets/pages/shopping/ProductDetailView.vue'),
+  },
+  {
     path: '/allergies',
     name: 'allergies',
     component: () => import('@/assets/pages/info/AllergiesView.vue'),

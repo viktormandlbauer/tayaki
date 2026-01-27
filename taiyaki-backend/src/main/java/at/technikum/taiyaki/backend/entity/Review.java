@@ -44,6 +44,10 @@ public class Review {
     @JoinColumn(name = "user_id", referencedColumnName = "id")
     private User user;
 
+    @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "image_id", referencedColumnName = "id")
+    private Image image;
+
     public Review(Product product, ReviewDto reviewDto) {
         this.product = product;
         this.reviewTitle = reviewDto.getReviewTitle();

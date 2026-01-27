@@ -134,4 +134,22 @@ public class ProductController {
     public void deleteFlavour(@PathVariable UUID flavourId) {
         productService.deleteFlavour(flavourId);
     }
+
+    // Review image endpoints
+    @PostMapping("/review/{reviewId}/image")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReviewDto uploadReviewImage(@PathVariable UUID reviewId, @RequestParam("file") MultipartFile file) {
+        return productService.uploadReviewImage(reviewId, file);
+    }
+
+    @GetMapping("/review/{reviewId}/image")
+    public ResponseEntity<Resource> getReviewImage(@PathVariable UUID reviewId) {
+        InputStream inputStream = productService.getReviewImage(reviewId);
+        Resource resource = new org.springframework.core.io.InputStreamResource(inputStream);
+
+        return ResponseEntity
+                .ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .body(resource);
+    }
 }

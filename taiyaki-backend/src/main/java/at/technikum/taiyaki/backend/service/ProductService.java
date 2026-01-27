@@ -168,4 +168,39 @@ public class ProductService {
     public Product findById(UUID id) {
         return productRepository.findById(id).orElseThrow(EntityNotFoundException::new);
     }
+
+    public ReviewDto uploadReviewImage(UUID reviewId, MultipartFile file) {
+        // Upload file to MinIO and get the object ID
+        String minioObjectId = fileStorage.upload(file);
+
+        // Get the review
+        Review review = reviewRepository.findById(reviewId).orElseThrow(EntityNotFoundException::new);
+
+        // Create and save the Image entity
+        Image image = new Image(
+            minioObjectId,
+            file.getOriginalFilename(),
+            file.getContentType(),
+            file.getSize(),
+            "reviews"
+        );
+
+        // If review already has an image, delete the old one
+        if (review.getImage() != null) {
+            imageRepository.delete(review.getImage());
+        }
+
+        // Set the new image and save
+        review.setImage(image);
+        return reviewMapper.toDto(reviewRepository.save(review));
+    }
+
+    public InputStream getReviewImage(UUID reviewId) {
+        Review review = reviewRepository.findById(reviewId).orElseThrow(EntityNotFoundException::new);
+        Image image = review.getImage();
+        if (image == null) {
+            throw new EntityNotFoundException("Review has no image");
+        }
+        return fileStorage.load(image.getMinioObjectId());
+    }
 }

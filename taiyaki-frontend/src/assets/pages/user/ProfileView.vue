@@ -58,7 +58,7 @@
             <!-- Profile Picture Upload -->
             <div class="mb-4 text-center">
               <img
-                :src="profilePictureUrl || defaultAvatar"
+                :src="profilePictureBlobUrl || defaultAvatar"
                 alt="Profile Picture"
                 class="rounded-circle mb-3"
                 style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #f0f0f0;"
@@ -352,10 +352,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, onBeforeUnmount, computed } from "vue";
+import { ref, onMounted, watch, onBeforeUnmount } from "vue";
 import { profile, users } from "@/api/users";
 import { getSub } from "@/api/jwt.js";
 import { Modal } from "bootstrap";
+import { http } from "@/api/http";
 
 // tabs
 const activeTab = ref("details");
@@ -382,14 +383,7 @@ const userImageId = ref(null);
 const uploadingPicture = ref(false);
 const profilePictureInput = ref(null);
 const defaultAvatar = "src/assets/images/a_placeholder.jpg";
-
-const profilePictureUrl = computed(() => {
-  const userId = getSub();
-  if (userImageId.value && userId) {
-    return users.getImageUrl(userId);
-  }
-  return null;
-});
+const profilePictureBlobUrl = ref(null);
 
 // payment methods (demo)
 const cardBrand = ref("Visa");
@@ -451,6 +445,12 @@ onBeforeUnmount(() => {
   errorModalTimer = null;
   errorModalInstance?.dispose?.();
   errorModalInstance = null;
+
+  // Clean up blob URL to prevent memory leaks
+  if (profilePictureBlobUrl.value) {
+    URL.revokeObjectURL(profilePictureBlobUrl.value);
+    profilePictureBlobUrl.value = null;
+  }
 });
 
 
@@ -472,11 +472,47 @@ async function loadProfile() {
     city.value = data.city ?? "";
     country.value = data.country ?? "";
     userImageId.value = data.imageId ?? null;
+
+    // Load profile picture with authentication
+    await loadProfilePicture();
   } catch (err) {
     setMsg(err.response?.data?.message || "Could not load profile. Are you logged in?", "");
   } finally {
     loadingProfile.value = false;
   }
+}
+
+/** ===== Load profile picture with bearer token ===== */
+async function loadProfilePicture() {
+  const userId = getSub();
+  if (!userId) return;
+
+  try {
+    // Revoke previous blob URL to prevent memory leaks
+    if (profilePictureBlobUrl.value) {
+      URL.revokeObjectURL(profilePictureBlobUrl.value);
+      profilePictureBlobUrl.value = null;
+    }
+
+    // Fetch image with authentication header (http interceptor adds bearer token)
+    const response = await http.get(`/api/users/${encodeURIComponent(userId)}/image`, {
+      responseType: 'blob'
+    });
+
+    // Create blob URL from response
+    const blob = new Blob([response.data], { type: response.headers['content-type'] || 'image/jpeg' });
+    profilePictureBlobUrl.value = URL.createObjectURL(blob);
+  } catch (err) {
+    // If image fetch fails, just use default avatar (don't show error)
+    console.warn("Failed to load profile picture:", err);
+    profilePictureBlobUrl.value = null;
+  }
+}
+
+/** ===== Handle image error ===== */
+function handleImageError() {
+  // Fallback to default avatar if image fails to load
+  console.warn("Profile picture failed to load, using default avatar");
 }
 
 /** ===== Handle profile picture upload ===== */
@@ -504,6 +540,10 @@ async function handleProfilePictureUpload(event) {
       const userId = getSub();
       await users.update(userId, { imageId: uploadResponse.imageId });
       userImageId.value = uploadResponse.imageId;
+
+      // Reload the profile picture with authentication
+      await loadProfilePicture();
+
       setMsg("", "Profile picture updated successfully!");
     }
   } catch (err) {

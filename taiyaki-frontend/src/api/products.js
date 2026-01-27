@@ -181,4 +181,32 @@ export const reviews = {
   async delete(reviewId) {
     await http.delete(`/api/products/review/${reviewId}`)
   },
+
+  /**
+   * Upload an image for a review
+   * @param {string} reviewId - The review UUID
+   * @param {File} file - The image file to upload
+   * @returns {Promise<Object>} Updated review with image
+   */
+  async uploadImage(reviewId, file) {
+    const formData = new FormData()
+    formData.append("file", file)
+
+    const res = await http.post(`/api/products/review/${reviewId}/image`, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    })
+    return res.data
+  },
+
+  /**
+   * Get the image URL for a review
+   * @param {string} reviewId - The review UUID
+   * @returns {string} Image URL
+   */
+  getImageUrl(reviewId) {
+    const baseURL = http.defaults.baseURL || ""
+    return `${baseURL}/api/products/review/${reviewId}/image`
+  },
 }
