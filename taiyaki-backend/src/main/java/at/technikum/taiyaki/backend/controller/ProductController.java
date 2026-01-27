@@ -67,6 +67,7 @@ public class ProductController {
     // Uploading images
     @PostMapping("/image")
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ProductDto upload(@RequestParam("file") MultipartFile toUpload, @RequestParam UUID productId) {
         return productService.upload(toUpload, productId);
     }
@@ -90,16 +91,19 @@ public class ProductController {
     }
 
     @PostMapping("/review/{productId}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ReviewDto addReview(@PathVariable UUID productId, @RequestBody @Valid ReviewDto reviewDto) {
         return productService.addReview(productId, reviewDto);
     }
 
     @DeleteMapping("/review/{reviewId}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public void deleteReview(@PathVariable UUID reviewId) {
         productService.deleteProductReview(reviewId);
     }
 
     @PutMapping("/review/{reviewId}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ReviewDto updateReview(@PathVariable UUID reviewId, @RequestBody @Valid ReviewDto reviewDto) {
         return productService.updateProductReview(reviewId, reviewDto);
     }

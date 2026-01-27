@@ -46,7 +46,11 @@ public class SecurityConfiguration {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
                         ).permitAll()
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers(
+                                "/api/auth/**",
+                                "/api/products/**",
+                                "/api/flavours/**"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 );
         return http.build();

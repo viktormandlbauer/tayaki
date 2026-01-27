@@ -173,8 +173,9 @@
 
 <script setup>
 /* eslint-disable no-undef */
-import { computed, onMounted, ref } from "vue"
+import { computed, onMounted, ref, onBeforeUnmount } from "vue"
 import { products as productsApi, flavours as flavoursApi } from "@/api/products"
+import { http } from "@/api/http"
 
 const search = ref("")
 const products = ref([])
@@ -185,6 +186,7 @@ const successMessage = ref(null)
 const editMode = ref(false)
 const selectedImage = ref(null)
 const imageInput = ref(null)
+const productImageBlobUrls = ref({})
 
 const newProduct = ref({
   name: "",
@@ -199,11 +201,47 @@ onMounted(async () => {
   await loadFlavours()
 })
 
+/** ===== Fetch product image with authentication ===== */
+async function fetchProductImage(productId) {
+  if (!productId) return null
+
+  try {
+    const response = await http.get(`/api/products/${encodeURIComponent(productId)}/image`, {
+      responseType: 'blob'
+    })
+
+    const blob = new Blob([response.data], { type: response.headers['content-type'] || 'image/jpeg' })
+    return URL.createObjectURL(blob)
+  } catch (err) {
+    console.warn(`Failed to load image for product ${productId}:`, err)
+    return null
+  }
+}
+
+/** ===== Load all product images ===== */
+async function loadProductImages() {
+  // Clear old blob URLs
+  Object.values(productImageBlobUrls.value).forEach(url => URL.revokeObjectURL(url))
+  productImageBlobUrls.value = {}
+
+  // Fetch images for all products
+  for (const product of products.value) {
+    if (product.id) {
+      const blobUrl = await fetchProductImage(product.id)
+      if (blobUrl) {
+        productImageBlobUrls.value[product.id] = blobUrl
+      }
+    }
+  }
+}
+
 const loadProducts = async () => {
   try {
     loading.value = true
     error.value = null
     products.value = await productsApi.getAll()
+    // Load images with authentication after products are loaded
+    await loadProductImages()
   } catch (err) {
     error.value = "Failed to load products: " + (err.response?.data?.message || err.message)
     console.error("Error loading products:", err)
@@ -349,13 +387,22 @@ const resetForm = () => {
 }
 
 const getProductImageUrl = (productId) => {
-  return productsApi.getImageUrl(productId)
+  if (productImageBlobUrls.value[productId]) {
+    return productImageBlobUrls.value[productId]
+  }
+  return null
 }
 
 const handleImageError = (event) => {
   // Set a placeholder or hide the image on error
   event.target.style.display = "none"
 }
+
+onBeforeUnmount(() => {
+  // Clean up all blob URLs to prevent memory leaks
+  Object.values(productImageBlobUrls.value).forEach(url => URL.revokeObjectURL(url))
+  productImageBlobUrls.value = {}
+})
 </script>
 
 <style scoped>
