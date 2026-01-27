@@ -11,51 +11,12 @@
           :alt="title"
           class="product-image w-100"
         />
-
-        <!-- Rating overlay
-        <div
-          class="rating-box bg-white px-3 py-2 position-absolute translate-middle-y shadow-sm d-inline-flex"
-          style="left: 0.75rem; bottom: 0;"
-        >
-          <i
-            v-for="i in 5"
-            :key="i"
-            class="bi me-1"
-            :class="i <= rating ? 'bi-star-fill text-warning' : 'bi-star-fill text-secondary opacity-25'"
-          ></i>
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-baseline mb-2">
+            <span class="fs-5 text-dark">{{ title }}</span>
+            <span class="fw-semibold fs-5 text-dark">{{ price.toFixed(2) }} €</span>
+          </div>
         </div>
-      </div>
-      -->
-      <div class="card-body d-flex flex-column">
-        <div class="d-flex justify-content-between align-items-baseline mb-2">
-          <span class="fs-5 text-dark">{{ title }}</span>
-          <span class="fw-semibold fs-5 text-dark">{{ price.toFixed(2) }} €</span>
-        </div>
-      </div>
-
-      <!-- Size selector
-      <div class="d-flex flex-wrap gap-2 mt-2 mb-3">
-        <button
-          v-for="(size, index) in sizes"
-          :key="index"
-          type="button"
-          class="btn btn-sm size-pill"
-          :class="{ 'size-pill-active': size === selectedSize }"
-          @click="selectedSize = size"
-        >
-          {{ size }}
-        </button>
-      </div>
-
-      Add to cart button
-      <button
-        type="button"
-        class="btn btn-primary w-100 mt-auto"
-        @click="handleAddToCart"
-      >
-        <i class="bi bi-cart-plus me-2"></i>
-        Add to cart
-      </button> -->
       </div>
     </div>
   </RouterLink>

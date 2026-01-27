@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { useAuthStore } from "@/stores/auth";
 
 const routes = [
   {
@@ -46,47 +47,57 @@ const routes = [
     path: '/profile',
     name: 'profile',
     component: () => import('@/assets/pages/user/ProfileView.vue'),
-  },
-  {
-    path: '/cart',
-    name: 'cart',
-    component: () => import('@/assets/pages/shopping/CartView.vue'),
-  },
-  {
-    path: '/checkout',
-    name: 'checkout',
-    component: () => import('@/assets/pages/shopping/CheckoutView.vue'),
-  },
-  {
-    path: '/admin',
-    name: 'admin-dashboard',
-    component: () => import('@/assets/pages/admin/AdminDashboardView.vue'),
+    meta: { requiresAuth: true },
   },
   {
     path: '/admin/users',
     name: 'admin-users',
     component: () => import('@/assets/pages/admin/UserManagementView.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true },
   },
   {
     path: '/admin/products',
     name: 'admin-products',
     component: () => import('@/assets/pages/admin/ProductManagementView.vue'),
-  },
-  {
-    path: '/admin/orders',
-    name: 'admin-orders',
-    component: () => import('@/assets/pages/admin/OrderManagementView.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true },
   },
   {
     path: '/admin/flavours',
     name: 'admin-flavours',
     component: () => import('@/assets/pages/admin/FlavourManagementView.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true },
+  },
+  {
+    path: '/404',
+    name: 'not-found',
+    component: () => import('@/assets/pages/NotFoundView.vue'),
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/404',
   }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes,
+});
+
+router.beforeEach(async (to, from, next) => {
+  const authStore = useAuthStore();
+
+  const isAuthenticated = authStore.isAuthenticated;
+  const isAdmin = authStore.isAdmin;
+
+  if (to.meta.requiresAdmin && !isAdmin) {
+    next({ name: 'not-found' });
+  }
+  else if (to.meta.requiresAuth && !isAuthenticated) {
+    next({ name: 'home' });
+  }
+  else {
+    next();
+  }
 });
 
 export default router;

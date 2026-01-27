@@ -1,7 +1,7 @@
 <template>
   <InfoPage
     title="Allergies & Ingredients Information"
-    subtitle="Please read carefully before ordering."
+    subtitle="Please read carefully before buying."
   >
     <section class="mb-4">
       <h2 class="h4 mb-3">We Care About What’s Inside</h2>
