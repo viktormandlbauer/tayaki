@@ -131,12 +131,8 @@
                   style="width: 100px; height: 100px; object-fit: cover;"
                   @error="handleImageError"
                 />
-                <div>
-                  <input type="file" ref="fileInput" accept="image/*" @change="handleFileUpload" class="d-none" />
-                  <button type="button" class="btn btn-sm btn-outline-secondary" @click="$refs.fileInput.click()" :disabled="uploading">
-                    <span v-if="uploading" class="spinner-border spinner-border-sm me-1"></span>
-                    {{ uploading ? 'Uploading...' : 'Upload Picture' }}
-                  </button>
+                <div class="text-muted small">
+                  Profile pictures can only be changed by the user
                 </div>
               </div>
 
@@ -209,15 +205,17 @@
 
 <script setup>
 import { computed, ref, onMounted, onBeforeUnmount } from "vue";
-import { users as usersApi, profile } from "@/api/users";
+import { users as usersApi } from "@/api/users";
 import { Modal } from "bootstrap";
+import { http } from "@/api/http";
 
 const search = ref("");
 const roleFilter = ref("");
 const loading = ref(false);
 const saving = ref(false);
-const uploading = ref(false);
 const users = ref([]);
+const userImageBlobUrls = ref({});
+const formImageBlobUrl = ref(null);
 const defaultAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100' height='100' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-size='14' fill='%23999'%3ENo Image%3C/text%3E%3C/svg%3E";
 
 const userModalEl = ref(null);
@@ -234,11 +232,9 @@ const formData = ref({
   role: "ROLE_USER",
   password: "",
   active: true,
-  imageId: null,
 });
 
 const errorMessage = ref("");
-const fileInput = ref(null);
 
 const filteredUsers = computed(() => {
   return users.value.filter((u) => {
@@ -255,16 +251,67 @@ const filteredUsers = computed(() => {
   });
 });
 
+/** ===== Fetch user image with authentication ===== */
+async function fetchUserImage(userId) {
+  if (!userId) return null;
+
+  try {
+    const response = await http.get(`/api/users/${encodeURIComponent(userId)}/image`, {
+      responseType: 'blob'
+    });
+
+    const blob = new Blob([response.data], { type: response.headers['content-type'] || 'image/jpeg' });
+    return URL.createObjectURL(blob);
+  } catch (err) {
+    console.warn(`Failed to load image for user ${userId}:`, err);
+    return null;
+  }
+}
+
+/** ===== Load all user images ===== */
+async function loadUserImages() {
+  // Clear old blob URLs
+  Object.values(userImageBlobUrls.value).forEach(url => URL.revokeObjectURL(url));
+  userImageBlobUrls.value = {};
+
+  // Fetch images for all users using user id
+  for (const user of users.value) {
+    if (user.id) {
+      const blobUrl = await fetchUserImage(user.id);
+      if (blobUrl) {
+        userImageBlobUrls.value[user.id] = blobUrl;
+      }
+    }
+  }
+}
+
+/** ===== Load form image with authentication ===== */
+async function loadFormImage() {
+  // Revoke previous blob URL
+  if (formImageBlobUrl.value) {
+    URL.revokeObjectURL(formImageBlobUrl.value);
+    formImageBlobUrl.value = null;
+  }
+
+  if (formData.value.id) {
+    const blobUrl = await fetchUserImage(formData.value.id);
+    if (blobUrl) {
+      formImageBlobUrl.value = blobUrl;
+    }
+  }
+}
+
 function getUserImage(user) {
-  if (user.imageId) {
-    return usersApi.getImageUrl(user.id);
+  console.log("Retrieve user image", userImageBlobUrls.value);
+  if (userImageBlobUrls.value[user.id]) {
+    return userImageBlobUrls.value[user.id];
   }
   return defaultAvatar;
 }
 
 function getFormImage() {
-  if (formData.value.imageId && formData.value.id) {
-    return usersApi.getImageUrl(formData.value.id);
+  if (formImageBlobUrl.value) {
+    return formImageBlobUrl.value;
   }
   return defaultAvatar;
 }
@@ -277,6 +324,8 @@ async function loadUsers() {
   loading.value = true;
   try {
     users.value = await usersApi.getAll();
+    // Load images with authentication after users are loaded
+    await loadUserImages();
   } catch (err) {
     console.error("Failed to load users:", err);
     errorMessage.value = "Failed to load users: " + (err.response?.data?.message || err.message);
@@ -297,14 +346,13 @@ function openCreateModal() {
     role: "ROLE_USER",
     password: "",
     active: true,
-    imageId: null,
   };
   errorMessage.value = "";
   ensureModal();
   userModalInstance?.show();
 }
 
-function editUser(user) {
+async function editUser(user) {
   isEditing.value = true;
   formData.value = {
     id: user.id,
@@ -316,30 +364,17 @@ function editUser(user) {
     role: user.role,
     password: "",
     active: user.active,
-    imageId: user.imageId || null,
   };
   errorMessage.value = "";
+
+  // Load the form image with authentication
+  await loadFormImage();
+
   ensureModal();
   userModalInstance?.show();
 }
 
-async function handleFileUpload(event) {
-  const file = event.target.files[0];
-  if (!file) return;
 
-  uploading.value = true;
-  try {
-    const response = await profile.uploadImage(file);
-    if (response.status === "success") {
-      formData.value.imageId = response.imageId;
-    }
-  } catch (err) {
-    console.error("Failed to upload image:", err);
-    errorMessage.value = "Failed to upload image: " + (err.response?.data?.message || err.message);
-  } finally {
-    uploading.value = false;
-  }
-}
 
 async function saveUser() {
   errorMessage.value = "";
@@ -372,6 +407,7 @@ async function toggleActive(user) {
 }
 
 async function deleteUser(user) {
+  /* eslint-disable-next-line no-undef */
   if (!confirm(`Are you sure you want to delete ${user.firstName} ${user.lastName}?`)) {
     return;
   }
@@ -406,6 +442,15 @@ onMounted(() => {
 onBeforeUnmount(() => {
   userModalInstance?.dispose?.();
   userModalInstance = null;
+
+  // Clean up all blob URLs to prevent memory leaks
+  Object.values(userImageBlobUrls.value).forEach(url => URL.revokeObjectURL(url));
+  userImageBlobUrls.value = {};
+
+  if (formImageBlobUrl.value) {
+    URL.revokeObjectURL(formImageBlobUrl.value);
+    formImageBlobUrl.value = null;
+  }
 });
 </script>
 

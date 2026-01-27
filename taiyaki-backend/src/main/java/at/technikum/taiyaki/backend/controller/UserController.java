@@ -115,6 +115,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}/image")
+    @PreAuthorize("hasPermission(#id, T(at.technikum.taiyaki.backend.entity.User).getName(),'read') || hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<Resource> getUserImage(@PathVariable UUID id) {
 
         User user = userService.getUserById(id);
