@@ -39,7 +39,7 @@
             aria-label="Profile"
             @click="handleProfileClick"
           >
-            <i class="bi bi-person fs-4"></i>
+            <i class="bi bi-person fs-4 text-white"></i>
           </button>
 
           <!-- Logout (only when logged in) -->
@@ -50,7 +50,7 @@
             aria-label="Logout"
             @click="handleLogout"
           >
-            <i class="bi bi-box-arrow-right fs-4"></i>
+            <i class="bi bi-box-arrow-right fs-4 text-white"></i>
           </button>
         </div>
       </div>

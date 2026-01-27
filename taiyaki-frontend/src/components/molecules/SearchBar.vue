@@ -13,7 +13,7 @@ defineEmits(['update:modelValue'])
   <form class="d-flex justify-content-center w-100" role="search" @submit.prevent>
     <div class="input-group" style="max-width: 500px">
       <span class="input-group-text bg-white border-end-0 text-muted">
-        <i class="bi bi-search"></i>
+        <i class="bi bi-search fs-4"></i>
       </span>
       <input
         class="form-control border-start-0 ps-2"
