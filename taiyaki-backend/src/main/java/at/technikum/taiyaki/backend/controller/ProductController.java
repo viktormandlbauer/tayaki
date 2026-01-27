@@ -152,8 +152,12 @@ public class ProductController {
     // Review image endpoints
     @PostMapping("/review/{reviewId}/image")
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("isAuthenticated()")
     public ReviewDto uploadReviewImage(@PathVariable UUID reviewId, @RequestParam("file") MultipartFile file) {
-        return productService.uploadReviewImage(reviewId, file);
+        UserPrincipal userPrincipal = (UserPrincipal) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User user = userService.findByIdentifier(userPrincipal.getUsername());
+        boolean isAdmin = user.getRole().equals("ROLE_ADMIN");
+        return productService.uploadReviewImage(reviewId, file, user.getId(), isAdmin);
     }
 
     @GetMapping("/review/{reviewId}/image")
