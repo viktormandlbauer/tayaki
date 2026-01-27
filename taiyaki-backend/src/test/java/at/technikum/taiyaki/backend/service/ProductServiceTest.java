@@ -7,6 +7,8 @@ import at.technikum.taiyaki.backend.entity.Flavour;
 import at.technikum.taiyaki.backend.entity.Image;
 import at.technikum.taiyaki.backend.entity.Product;
 import at.technikum.taiyaki.backend.entity.Review;
+import at.technikum.taiyaki.backend.entity.User;
+import at.technikum.taiyaki.backend.repository.ImageRepository;
 import at.technikum.taiyaki.backend.mappers.FlavourMapper;
 import at.technikum.taiyaki.backend.mappers.ProductMapper;
 import at.technikum.taiyaki.backend.mappers.ReviewMapper;
@@ -46,6 +48,7 @@ class ProductServiceTest {
     @Mock private ReviewMapper reviewMapper;
     @Mock private FlavourMapper flavourMapper;
     @Mock private FileStorage fileStorage;
+    @Mock private ImageRepository imageRepository;
 
     @InjectMocks
     private ProductService productService;
@@ -167,7 +170,12 @@ class ProductServiceTest {
         // Given / Arrange
         UUID productId = UUID.randomUUID();
         ReviewDto inputDto = new ReviewDto();
+        inputDto.setReviewTitle("Great product");
+        inputDto.setReviewText("Really enjoyed it");
+        inputDto.setRating(5);
         Product product = new Product();
+        User user = new User();
+        user.setId(UUID.randomUUID());
         Review savedReview = new Review();
         ReviewDto expectedDto = new ReviewDto();
 
@@ -176,7 +184,7 @@ class ProductServiceTest {
         when(reviewRepository.save(any(Review.class))).thenReturn(savedReview);
         when(reviewMapper.toDto(savedReview)).thenReturn(expectedDto);
 
-        ReviewDto result = productService.addReview(productId, inputDto);
+        ReviewDto result = productService.addReview(productId, inputDto, user);
 
         // Then / Assert
         assertThat(result).isEqualTo(expectedDto);
@@ -285,24 +293,47 @@ class ProductServiceTest {
     }
 
     @Test
-    void deleteProductReview_ShouldDeleteReview_WhenReviewExists() {
+    void deleteProductReview_ShouldDeleteReview_WhenUserIsAdmin() {
         // Given / Arrange
         UUID reviewId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
         Review review = new Review();
 
         // When / Act
         when(reviewRepository.findById(reviewId)).thenReturn(Optional.of(review));
-        productService.deleteProductReview(reviewId);
+        productService.deleteProductReview(reviewId, userId, true);
 
         // Then / Assert
         verify(reviewRepository).delete(review);
     }
 
     @Test
-    void updateProductReview_ShouldReturnUpdatedReview_WhenReviewExists() {
+    void deleteProductReview_ShouldDeleteReview_WhenUserIsOwner() {
         // Given / Arrange
         UUID reviewId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        User user = new User();
+        user.setId(userId);
+        Review review = new Review();
+        review.setUser(user);
+
+        // When / Act
+        when(reviewRepository.findById(reviewId)).thenReturn(Optional.of(review));
+        productService.deleteProductReview(reviewId, userId, false);
+
+        // Then / Assert
+        verify(reviewRepository).delete(review);
+    }
+
+    @Test
+    void updateProductReview_ShouldReturnUpdatedReview_WhenUserIsAdmin() {
+        // Given / Arrange
+        UUID reviewId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
         ReviewDto updateDto = new ReviewDto();
+        updateDto.setReviewTitle("Updated title");
+        updateDto.setReviewText("Updated text");
+        updateDto.setRating(4);
         Review review = new Review();
 
         // When / Act
@@ -310,7 +341,32 @@ class ProductServiceTest {
         when(reviewRepository.save(review)).thenReturn(review);
         when(reviewMapper.toDto(review)).thenReturn(updateDto);
 
-        ReviewDto result = productService.updateProductReview(reviewId, updateDto);
+        ReviewDto result = productService.updateProductReview(reviewId, updateDto, userId, true);
+
+        // Then / Assert
+        assertThat(result).isEqualTo(updateDto);
+    }
+
+    @Test
+    void updateProductReview_ShouldReturnUpdatedReview_WhenUserIsOwner() {
+        // Given / Arrange
+        UUID reviewId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        User user = new User();
+        user.setId(userId);
+        ReviewDto updateDto = new ReviewDto();
+        updateDto.setReviewTitle("Updated title");
+        updateDto.setReviewText("Updated text");
+        updateDto.setRating(4);
+        Review review = new Review();
+        review.setUser(user);
+
+        // When / Act
+        when(reviewRepository.findById(reviewId)).thenReturn(Optional.of(review));
+        when(reviewRepository.save(review)).thenReturn(review);
+        when(reviewMapper.toDto(review)).thenReturn(updateDto);
+
+        ReviewDto result = productService.updateProductReview(reviewId, updateDto, userId, false);
 
         // Then / Assert
         assertThat(result).isEqualTo(updateDto);
