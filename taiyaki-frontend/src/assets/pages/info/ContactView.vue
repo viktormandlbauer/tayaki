@@ -1,13 +1,11 @@
 <template>
   <InfoPage
     title="Contact"
-    emoji="✉️"
     subtitle="We’d love to hear from you!"
   >
     <section class="mb-4">
       <p class="fs-5">
-        We’d love to hear from you! Whether you have questions about your order,
-        want to suggest a new taiyaki flavour, or just want to say hello – our team is here to help!
+        We’d love to hear from you! <br> Whether you have questions, want to suggest a new taiyaki flavour, or just want to say hello – our team is here to help!
       </p>
     </section>
 
@@ -16,7 +14,7 @@
       <p class="mb-1">Got a question or need help with your order?</p>
       <p class="mb-1">
         Email us at
-        <a href="mailto:support@taiyaki.com" class="link-light">
+        <a href="mailto:support@taiyaki.com" class="link-dark">
           support@taiyaki.com
         </a>
       </p>
@@ -39,20 +37,6 @@
     </section>
 
     <section class="mb-4">
-      <h2 class="h5 mb-2">📦 Returns &amp; Exchanges</h2>
-      <p class="mb-1">
-        If there’s an issue with your delivery, please reach out to
-        <a href="mailto:returns@taiyaki.com" class="link-dark">
-          returns@taiyaki.com
-        </a>
-        within 7 days of receiving your order.
-      </p>
-      <p class="mb-0">
-        We’ll guide you through the simple return or replacement process.
-      </p>
-    </section>
-
-    <section class="mb-4">
       <h2 class="h5 mb-2">🕓 Business Hours</h2>
       <p class="mb-1">Monday - Friday: 9:00 - 17:00 CET</p>
       <p class="mb-0">Saturday &amp; Sunday: Closed</p>
@@ -65,7 +49,7 @@
       </p>
       <p class="mb-0">
         Contact our sales team at
-        <a href="mailto:partnerships@taiyaki.com" class="link-light">
+        <a href="mailto:partnerships@taiyaki.com" class="link-dark">
           partnerships@taiyaki.com
         </a>
       </p>
