@@ -9,7 +9,7 @@
       <p class="mb-0">
         For questions about your order status, shipping times, or tracking,
         please visit your account page or contact our support team at
-        <a href="mailto:support@taiyaki.com" class="link-light">
+        <a href="mailto:support@taiyaki.com" class="link-dark">
           support@taiyaki.com
         </a>.
       </p>
@@ -19,7 +19,7 @@
       <h2 class="h5 mb-2">Returns & Exchanges</h2>
       <p class="mb-0">
         If there’s an issue with your delivery, please email
-        <a href="mailto:returns@taiyaki.com" class="link-light">
+        <a href="mailto:returns@taiyaki.com" class="link-dark">
           returns@taiyaki.com
         </a>
         within 7 days of receiving your order.
@@ -30,11 +30,11 @@
       <h2 class="h5 mb-2">Allergies & Ingredients</h2>
       <p class="mb-0">
         For detailed allergen and ingredient information, please see our
-        <RouterLink to="/allergies" class="link-light">
-          Allergies page
+        <RouterLink to="/allergies" class="link-dark">
+          allergies page
         </RouterLink>
         or email
-        <a href="mailto:allergies@taiyaki.com" class="link-light">
+        <a href="mailto:allergies@taiyaki.com" class="link-dark">
           allergies@taiyaki.com
         </a>.
       </p>
