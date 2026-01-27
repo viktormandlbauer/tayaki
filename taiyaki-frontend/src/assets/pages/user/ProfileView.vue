@@ -107,7 +107,7 @@
                     <option value="">Select…</option>
                     <option value="MALE">Mr</option>
                     <option value="FEMALE">Ms</option>
-                    <option value="DIVERSE">Diverse</option>
+                    <option value="OTHER">Others</option>
                   </select>
                 </div>
 
@@ -132,6 +132,20 @@
                     placeholder="Mandlbauer"
                   />
                 </div>
+              </div>
+
+              <!-- Custom salutation input when "Others" is selected -->
+              <div v-if="salutation === 'OTHER'" class="mb-3">
+                <label for="salutationOther" class="form-label">Please specify your salutation</label>
+                <input
+                  id="salutationOther"
+                  v-model="salutationOther"
+                  type="text"
+                  maxlength="30"
+                  class="form-control"
+                  placeholder="Enter your preferred salutation"
+                />
+                <small class="text-muted">Max 30 characters.</small>
               </div>
 
               <div class="mb-3">
@@ -371,6 +385,7 @@ const profileSuccess = ref("");
 
 // personal details
 const salutation = ref("");
+const salutationOther = ref("");
 const firstName = ref("");
 const lastName = ref("");
 const username = ref("");
@@ -462,7 +477,16 @@ async function loadProfile() {
   try {
     const data = await profile.me();
 
-    salutation.value = data.salutation ?? "";
+    // Handle salutation - if it's not MALE or FEMALE, treat it as OTHER with custom value
+    const sal = data.salutation ?? "";
+    if (sal === "MALE" || sal === "FEMALE" || sal === "") {
+      salutation.value = sal;
+      salutationOther.value = "";
+    } else {
+      salutation.value = "OTHER";
+      salutationOther.value = sal;
+    }
+
     firstName.value = data.firstName ?? "";
     lastName.value = data.lastName ?? "";
     username.value = data.username ?? "";
@@ -557,6 +581,13 @@ async function handleProfilePictureUpload(event) {
   }
 }
 
+// Clear salutationOther when salutation changes away from OTHER
+watch(salutation, (newVal) => {
+  if (newVal !== "OTHER") {
+    salutationOther.value = "";
+  }
+});
+
 onMounted(loadProfile);
 
 const savePersonalDetails = async () => {
@@ -565,7 +596,7 @@ const savePersonalDetails = async () => {
 
   try {
     const payload = {
-      salutation: salutation.value,
+      salutation: salutation.value === "OTHER" ? salutationOther.value : salutation.value,
       firstName: firstName.value,
       lastName: lastName.value,
       street: street.value,
@@ -577,7 +608,16 @@ const savePersonalDetails = async () => {
     const res = await profile.updateMe(payload);
     const data = res?.data?.data ?? res?.data ?? res;
 
-    salutation.value = data.salutation ?? salutation.value;
+    // Handle salutation response - if it's not MALE or FEMALE, treat it as OTHER with custom value
+    const sal = data.salutation ?? payload.salutation;
+    if (sal === "MALE" || sal === "FEMALE" || sal === "") {
+      salutation.value = sal;
+      salutationOther.value = "";
+    } else {
+      salutation.value = "OTHER";
+      salutationOther.value = sal;
+    }
+
     firstName.value = data.firstName ?? firstName.value;
     lastName.value = data.lastName ?? lastName.value;
     street.value = data.street ?? street.value;
