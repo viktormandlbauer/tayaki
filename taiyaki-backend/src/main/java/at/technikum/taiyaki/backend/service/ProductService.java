@@ -182,12 +182,17 @@ public class ProductService {
         return productRepository.findById(id).orElseThrow(EntityNotFoundException::new);
     }
 
-    public ReviewDto uploadReviewImage(UUID reviewId, MultipartFile file) {
-        // Upload file to MinIO and get the object ID
-        String minioObjectId = fileStorage.upload(file);
-
+    public ReviewDto uploadReviewImage(UUID reviewId, MultipartFile file, UUID userId, boolean isAdmin) {
         // Get the review
         Review review = reviewRepository.findById(reviewId).orElseThrow(EntityNotFoundException::new);
+
+        // Check if user is authorized to upload image to this review
+        if (!isAdmin && (review.getUser() == null || !review.getUser().getId().equals(userId))) {
+            throw new SecurityException("You are not authorized to upload an image to this review");
+        }
+
+        // Upload file to MinIO and get the object ID
+        String minioObjectId = fileStorage.upload(file);
 
         // Create and save the Image entity
         Image image = new Image(

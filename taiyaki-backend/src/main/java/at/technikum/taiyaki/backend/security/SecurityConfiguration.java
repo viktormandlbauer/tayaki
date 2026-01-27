@@ -46,11 +46,17 @@ public class SecurityConfiguration {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
                         ).permitAll()
-                        .requestMatchers(
-                                "/api/auth/**",
-                                "/api/products/**",
-                                "/api/flavours/**"
-                        ).permitAll()
+                        // Public endpoints - no authentication required
+                        .requestMatchers("/api/auth/**").permitAll()
+                        // Allow public read access to products, flavours, and reviews
+                        .requestMatchers(HttpMethod.GET, "/api/products").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/{id}/image").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/flavours").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/flavours/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/review/{productId}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/review/{reviewId}/image").permitAll()
+                        // All other requests require authentication
                         .anyRequest().authenticated()
                 );
         return http.build();
