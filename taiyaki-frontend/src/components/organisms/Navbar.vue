@@ -29,19 +29,6 @@
           </li>
         </ul>
 
-        <!-- Search -->
-        <form class="d-flex me-3" role="search">
-          <input
-            class="form-control me-2"
-            type="search"
-            placeholder="Search..."
-            aria-label="Search"
-          />
-          <button class="btn btn-outline-light" type="submit">
-            <i class="bi bi-search"></i>
-          </button>
-        </form>
-
         <!-- Right: cart → profile → logout -->
         <div class="d-flex align-items-center gap-3">
 

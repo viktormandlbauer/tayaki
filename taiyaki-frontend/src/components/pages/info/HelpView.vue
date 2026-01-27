@@ -1,5 +1,5 @@
 <template>
-  <InfoPage
+  <InfoContentBox
     title="Help & FAQ"
     emoji="❓"
     subtitle="Find answers to common questions about orders, shipping, and more."
@@ -39,9 +39,9 @@
         </a>.
       </p>
     </section>
-  </InfoPage>
+  </InfoContentBox>
 </template>
 
 <script setup>
-import InfoPage from "@/components/organisms/InfoPage.vue";
+import InfoContentBox from "@/components/molecules/InfoContentBox.vue";
 </script>

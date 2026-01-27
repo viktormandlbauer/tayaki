@@ -22,6 +22,7 @@
           Your Taiyaki adventure starts below.
         </p>
       </div>
+      <SearchBar v-model="searchQuery"/>
     </section>
 
     <!-- Products below hero (page becomes scrollable) -->
@@ -42,7 +43,7 @@
       <!-- Products grid -->
       <div v-else class="row g-4">
         <div
-          v-for="product in products"
+          v-for="product in filteredProducts"
           :key="product.id"
           class="col-12 col-sm-6 col-lg-4"
         >
@@ -57,28 +58,43 @@
       </div>
 
       <!-- Empty state -->
-      <div v-if="!loading && !error && products.length === 0" class="text-center py-5">
-        <p class="text-muted">No products available at the moment.</p>
+      <div v-if="!loading && !error && filteredProducts.length === 0" class="row justify-content-center mt-5">
+        <div class="col-md-8 col-lg-6">
+          <div class="text-center p-5 rounded-3 bg-light bg-opacity-75 border border-light-subtle shadow-sm">
+            <div class="display-1 mb-3">🐟❓</div>
+            <h3 class="h4 mb-3">No flavors found</h3>
+            <p class="mb-0">
+              We couldn't find any Taiyaki matching your search.<br>
+              Try searching for "Bean", "Custard" or check back later!
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue";
-import ProductCard from "@/components/molecules/ProductCard.vue";
+import { ref, watch, onMounted } from "vue";
 import { products as productsApi } from "@/api/products.js";
+import ProductCard from "@/components/molecules/ProductCard.vue";
+import SearchBar from '@/components/molecules/SearchBar.vue';
 
-const products = ref([]);
+// State
+const allProducts = ref([]);
+const filteredProducts = ref([]);
+const searchQuery = ref('');
 const loading = ref(false);
 const error = ref(null);
+let debounceTimeout = null;
 
 // Fetch products from the backend
 const loadProducts = async () => {
   try {
     loading.value = true;
     error.value = null;
-    products.value = await productsApi.getAll();
+    allProducts.value = await productsApi.getAll();
+    filteredProducts.value = allProducts.value; // Initial view
   } catch (err) {
     error.value = "Failed to load products: " + (err.response?.data?.message || err.message);
     console.error("Error loading products:", err);
@@ -86,6 +102,28 @@ const loadProducts = async () => {
     loading.value = false;
   }
 };
+
+// Search
+const performSearch = (query) => {
+  if (!query) {
+    filteredProducts.value = allProducts.value;
+    return;
+  }
+
+  const lowerQuery = query.toLowerCase();
+  filteredProducts.value = allProducts.value.filter(product =>
+      product.name.toLowerCase().includes(lowerQuery)
+  );
+};
+
+// Watcher with Debounce
+watch(searchQuery, (newQuery) => {
+  if (debounceTimeout) clearTimeout(debounceTimeout);
+
+  debounceTimeout = setTimeout(() => {
+    performSearch(newQuery);
+  }, 300);
+});
 
 // Get product image URL
 const getProductImageUrl = (productId) => {

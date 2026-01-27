@@ -1,5 +1,5 @@
 <template>
-  <InfoPage
+  <InfoContentBox
     title="Contact"
     subtitle="We’d love to hear from you!"
   >
@@ -54,9 +54,9 @@
         </a>
       </p>
     </section>
-  </InfoPage>
+  </InfoContentBox>
 </template>
 
 <script setup>
-import InfoPage from "@/components/organisms/InfoPage.vue";
+import InfoContentBox from "@/components/molecules/InfoContentBox.vue";
 </script>
