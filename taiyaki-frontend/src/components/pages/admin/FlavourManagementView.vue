@@ -110,7 +110,7 @@
 <script setup>
 /* eslint-disable no-undef */
 import { computed, onMounted, ref } from "vue"
-import { flavours as flavoursApi } from "@/api/products"
+import { flavours as flavoursApi } from "@/api/products.js"
 
 const search = ref("")
 const flavours = ref([])

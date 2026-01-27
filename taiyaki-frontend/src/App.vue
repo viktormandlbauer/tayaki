@@ -16,8 +16,8 @@
 
 <script setup>
 import { RouterView } from "vue-router";
-import TaiyakiNavbar from "@/components/Navbar.vue";
-import TaiyakiFooter from "@/components/Footer.vue";
+import TaiyakiNavbar from "@/components/organisms/Navbar.vue";
+import TaiyakiFooter from "@/components/organisms/Footer.vue";
 import appBackground from "@/assets/images/taiyaki-hero.jpg";
 
 const appStyle = {

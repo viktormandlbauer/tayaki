@@ -211,7 +211,7 @@
 <script setup>
 import { ref, onMounted, computed } from "vue";
 import { useRoute, RouterLink } from "vue-router";
-import { products as productsApi, reviews as reviewsApi } from "@/api/products";
+import { products as productsApi, reviews as reviewsApi } from "@/api/products.js";
 import defaultProductImage from "@/assets/images/taiyaki-default-product.jpg";
 
 const route = useRoute();

@@ -367,10 +367,10 @@
 
 <script setup>
 import { ref, onMounted, watch, onBeforeUnmount } from "vue";
-import { profile, users } from "@/api/users";
+import { profile, users } from "@/api/users.js";
 import { getSub } from "@/api/jwt.js";
 import { Modal } from "bootstrap";
-import { http } from "@/api/http";
+import { http } from "@/api/http.js";
 
 // tabs
 const activeTab = ref("details");
