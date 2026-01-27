@@ -50,6 +50,12 @@ const routes = [
     meta: { requiresAuth: true },
   },
   {
+    path: '/profile/reviews',
+    name: 'reviews',
+    component: () => import('@/assets/pages/user/ReviewsView.vue'),
+    meta: { requiresAuth: true },
+  },
+  {
     path: '/admin/users',
     name: 'admin-users',
     component: () => import('@/assets/pages/admin/UserManagementView.vue'),
@@ -86,7 +92,7 @@ const router = createRouter({
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore();
 
-  const isAuthenticated = authStore.isAuthenticated;
+  const isAuthenticated = authStore.isAuthed;
   const isAdmin = authStore.isAdmin;
 
   if (to.meta.requiresAdmin && !isAdmin) {

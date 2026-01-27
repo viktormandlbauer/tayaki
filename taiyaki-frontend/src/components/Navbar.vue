@@ -103,7 +103,7 @@ const leftNavItems = computed(() => {
   // Regular user links (logged in)
   if (isLoggedIn.value) {
     return [
-      { to: "/myreviews", label: "My Reviews" },
+      { to: "/profile/reviews", label: "My Reviews" },
       { to: "/allergies", label: "Allergies" },
       { to: "/about", label: "About" },
       { to: "/contact", label: "Contact" },
