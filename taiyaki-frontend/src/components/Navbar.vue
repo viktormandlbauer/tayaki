@@ -44,20 +44,6 @@
 
         <!-- Right: cart → profile → logout -->
         <div class="d-flex align-items-center gap-3">
-          <!-- Cart (always visible)
-          <RouterLink
-            class="nav-link position-relative p-0"
-            to="/cart"
-            aria-label="Shopping cart"
-          >
-            <i class="bi bi-cart fs-4"></i>
-            <span
-              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-            >
-              0
-              <span class="visually-hidden">items in cart</span>
-            </span>
-          </RouterLink> -->
 
           <!-- Profile (always visible) -->
           <button
@@ -109,7 +95,6 @@ const leftNavItems = computed(() => {
   if (isAdmin.value) {
     return [
       { to: "/admin", label: "Dashboard" },
-      { to: "/admin/orders", label: "Orders" },
       { to: "/admin/products", label: "Products" },
       { to: "/admin/users", label: "Users" },
     ];
@@ -118,7 +103,6 @@ const leftNavItems = computed(() => {
   // Regular user links (logged in)
   if (isLoggedIn.value) {
     return [
-      // { to: "/myorders", label: "My Orders" },
       { to: "/myreviews", label: "My Reviews" },
       { to: "/allergies", label: "Allergies" },
       { to: "/about", label: "About" },
