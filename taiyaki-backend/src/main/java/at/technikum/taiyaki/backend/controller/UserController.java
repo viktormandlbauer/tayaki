@@ -157,4 +157,33 @@ public class UserController {
                 "data", userService.updateUserProfile(id, updateProfileDto)
         ));
     }
+
+    // Review management endpoints
+    @GetMapping("/{id}/reviews")
+    @PreAuthorize("hasPermission(#id, T(at.technikum.taiyaki.backend.entity.User).getName(),'read')")
+    public ResponseEntity<Map<String, Object>> getUserReviews(@PathVariable UUID id) {
+        return ResponseEntity.ok(Map.of(
+                "status", "success",
+                "data", userService.getUserReviews(id)
+        ));
+    }
+
+    @PutMapping("/{id}/reviews/{reviewId}")
+    @PreAuthorize("hasPermission(#id, T(at.technikum.taiyaki.backend.entity.User).getName(),'update')")
+    public ResponseEntity<Map<String, Object>> updateUserReview(@PathVariable UUID id, @PathVariable UUID reviewId, @RequestBody @Valid at.technikum.taiyaki.backend.dto.ReviewDto reviewDto) {
+        return ResponseEntity.ok(Map.of(
+                "status", "success",
+                "data", userService.updateUserReview(id, reviewId, reviewDto)
+        ));
+    }
+
+    @DeleteMapping("/{id}/reviews/{reviewId}")
+    @PreAuthorize("hasPermission(#id, T(at.technikum.taiyaki.backend.entity.User).getName(),'update')")
+    public ResponseEntity<Map<String, Object>> deleteUserReview(@PathVariable UUID id, @PathVariable UUID reviewId) {
+        userService.deleteUserReview(id, reviewId);
+        return ResponseEntity.ok(Map.of(
+                "status", "success",
+                "message", "Review deleted successfully"
+        ));
+    }
 }

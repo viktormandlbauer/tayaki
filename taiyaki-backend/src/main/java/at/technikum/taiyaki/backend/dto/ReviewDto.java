@@ -33,6 +33,14 @@ public class ReviewDto {
 
     private LocalDateTime createdDate;
 
+    // User information
+    private UUID userId;
+    private String username;
+
+    // Product information
+    private UUID productId;
+    private String productName;
+
     public ReviewDto(UUID id, int rating, String reviewText, String reviewTitle) {
         this.id = id;
         this.rating = rating;

@@ -7,6 +7,7 @@ import at.technikum.taiyaki.backend.entity.Flavour;
 import at.technikum.taiyaki.backend.entity.Image;
 import at.technikum.taiyaki.backend.entity.Product;
 import at.technikum.taiyaki.backend.entity.Review;
+import at.technikum.taiyaki.backend.entity.User;
 import at.technikum.taiyaki.backend.mappers.FlavourMapper;
 import at.technikum.taiyaki.backend.mappers.ProductMapper;
 import at.technikum.taiyaki.backend.mappers.ReviewMapper;
@@ -69,11 +70,12 @@ public class ProductService {
         return productMapper.toDto(productRepository.save(product));
     }
 
-    public ReviewDto addReview(UUID productId, @Valid ReviewDto reviewDto) {
+    public ReviewDto addReview(UUID productId, @Valid ReviewDto reviewDto, User user) {
 
         Product product = productRepository.findById(productId).orElseThrow(EntityNotFoundException::new);
 
         Review review = new Review(product, reviewDto);
+        review.setUser(user);
 
         return reviewMapper.toDto(reviewRepository.save(review));
     }
@@ -114,15 +116,26 @@ public class ProductService {
         flavourRepository.delete(flavour);
     }
 
-    public void deleteProductReview(UUID reviewId) {
+    public void deleteProductReview(UUID reviewId, UUID userId, boolean isAdmin) {
         Review review = reviewRepository.findById(reviewId).orElseThrow(EntityNotFoundException::new);
+
+        if (!isAdmin && (review.getUser() == null || !review.getUser().getId().equals(userId))) {
+            throw new SecurityException("You are not authorized to delete this review");
+        }
+
         reviewRepository.delete(review);
     }
 
-    public ReviewDto updateProductReview(UUID reviewId, ReviewDto reviewDto) {
+    public ReviewDto updateProductReview(UUID reviewId, ReviewDto reviewDto, UUID userId, boolean isAdmin) {
         Review review = reviewRepository.findById(reviewId).orElseThrow(EntityNotFoundException::new);
+
+        if (!isAdmin && (review.getUser() == null || !review.getUser().getId().equals(userId))) {
+            throw new SecurityException("You are not authorized to update this review");
+        }
+
         review.setReviewTitle(reviewDto.getReviewTitle());
         review.setReviewText(reviewDto.getReviewText());
+        review.setRating(reviewDto.getRating());
         return this.reviewMapper.toDto(this.reviewRepository.save(review));
     }
 

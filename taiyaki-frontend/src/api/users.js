@@ -24,6 +24,24 @@ export const profile = {
     });
     return res.data;
   },
+  async getMyReviews() {
+    const id = getSub();
+    if (!id) throw new Error("No JWT subject (sub) found. Are you logged in?");
+    const res = await http.get(`/api/users/${encodeURIComponent(id)}/reviews`);
+    return res.data.data;
+  },
+  async updateMyReview(reviewId, reviewData) {
+    const id = getSub();
+    if (!id) throw new Error("No JWT subject (sub) found. Are you logged in?");
+    const res = await http.put(`/api/users/${encodeURIComponent(id)}/reviews/${encodeURIComponent(reviewId)}`, reviewData);
+    return res.data.data;
+  },
+  async deleteMyReview(reviewId) {
+    const id = getSub();
+    if (!id) throw new Error("No JWT subject (sub) found. Are you logged in?");
+    const res = await http.delete(`/api/users/${encodeURIComponent(id)}/reviews/${encodeURIComponent(reviewId)}`);
+    return res.data;
+  },
 };
 
 export const users = {
