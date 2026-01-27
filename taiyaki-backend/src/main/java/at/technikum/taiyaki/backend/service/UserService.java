@@ -1,20 +1,25 @@
 package at.technikum.taiyaki.backend.service;
 
 import at.technikum.taiyaki.backend.dto.profile.ProfileDto;
+import at.technikum.taiyaki.backend.dto.ReviewDto;
 import at.technikum.taiyaki.backend.dto.UserDto;
 import at.technikum.taiyaki.backend.dto.auth.RegisterDto;
 import at.technikum.taiyaki.backend.dto.profile.UpdateProfileDto;
 import at.technikum.taiyaki.backend.entity.Address;
 import at.technikum.taiyaki.backend.entity.Image;
+import at.technikum.taiyaki.backend.entity.Review;
 import at.technikum.taiyaki.backend.entity.User;
 import at.technikum.taiyaki.backend.exceptions.AddressNotFoundException;
 import at.technikum.taiyaki.backend.exceptions.RegistrationException;
 import at.technikum.taiyaki.backend.exceptions.UserNotFoundException;
 import at.technikum.taiyaki.backend.mappers.RegistrationMapper;
+import at.technikum.taiyaki.backend.mappers.ReviewMapper;
 import at.technikum.taiyaki.backend.mappers.UserMapper;
 import at.technikum.taiyaki.backend.repository.AddressRepository;
 import at.technikum.taiyaki.backend.repository.ImageRepository;
+import at.technikum.taiyaki.backend.repository.ReviewRepository;
 import at.technikum.taiyaki.backend.repository.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,7 +35,9 @@ public class UserService {
     private final UserRepository userRepository;
     private final AddressRepository addressRepository;
     private final ImageRepository imageRepository;
+    private final ReviewRepository reviewRepository;
     private final UserMapper userMapper;
+    private final ReviewMapper reviewMapper;
     private final PasswordEncoder passwordEncoder;
     private final RegistrationMapper registrationMapper;
 
@@ -157,5 +164,35 @@ public class UserService {
         user.setImage(image);
         userRepository.save(user);
         return true;
+    }
+
+    public List<ReviewDto> getUserReviews(UUID userId) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
+        return reviewMapper.toDto(reviewRepository.findReviewByUser(user));
+    }
+
+    public ReviewDto updateUserReview(UUID userId, UUID reviewId, ReviewDto reviewDto) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
+        Review review = reviewRepository.findById(reviewId).orElseThrow(EntityNotFoundException::new);
+
+        if (review.getUser() == null || !review.getUser().getId().equals(userId)) {
+            throw new SecurityException("You are not authorized to update this review");
+        }
+
+        review.setReviewTitle(reviewDto.getReviewTitle());
+        review.setReviewText(reviewDto.getReviewText());
+        review.setRating(reviewDto.getRating());
+        return reviewMapper.toDto(reviewRepository.save(review));
+    }
+
+    public void deleteUserReview(UUID userId, UUID reviewId) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
+        Review review = reviewRepository.findById(reviewId).orElseThrow(EntityNotFoundException::new);
+
+        if (review.getUser() == null || !review.getUser().getId().equals(userId)) {
+            throw new SecurityException("You are not authorized to delete this review");
+        }
+
+        reviewRepository.delete(review);
     }
 }

@@ -194,7 +194,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import { reviews as reviewsApi } from "@/api/products.js";
-import { products as productsApi } from "@/api/products.js";
+import { profile } from "@/api/users.js";
 import { Modal } from "bootstrap";
 
 const loadingReviews = ref(false);
@@ -220,34 +220,15 @@ const editFormData = ref({
   productName: "",
 });
 
-/** ===== Load all products and their reviews to find user's reviews ===== */
+/** ===== Load user's own reviews from the backend ===== */
 async function loadUserReviews() {
   loadingReviews.value = true;
   errorMessage.value = "";
 
   try {
-    // Get all products
-    const allProducts = await productsApi.getAll();
-    const allReviews = [];
-
-    // For each product, get its reviews
-    for (const product of allProducts) {
-      try {
-        const productReviews = await reviewsApi.getByProduct(product.id);
-        // Add product name to each review for display
-        productReviews.forEach(review => {
-          review.productId = product.id;
-          review.productName = product.name;
-        });
-        allReviews.push(...productReviews);
-      } catch (err) {
-        console.warn(`Failed to load reviews for product ${product.id}:`, err);
-      }
-    }
-
-    // Note: Since there's no user ID in the review DTO, we're showing all reviews
-    // In a real implementation, the backend should filter by current user
-    userReviews.value = allReviews;
+    // Fetch the current user's reviews directly from the backend
+    const reviews = await profile.getMyReviews();
+    userReviews.value = reviews;
   } catch (err) {
     console.error("Failed to load reviews:", err);
     showMessage("Error", err.response?.data?.message || "Failed to load reviews");
@@ -298,7 +279,7 @@ async function saveReview() {
   saving.value = true;
 
   try {
-    await reviewsApi.update(editFormData.value.id, {
+    await profile.updateMyReview(editFormData.value.id, {
       reviewTitle: editFormData.value.reviewTitle,
       reviewText: editFormData.value.reviewText,
       rating: editFormData.value.rating,
@@ -323,7 +304,7 @@ async function deleteReview(review) {
   }
 
   try {
-    await reviewsApi.delete(review.id);
+    await profile.deleteMyReview(review.id);
     await loadUserReviews();
     showMessage("Success", "Review deleted successfully!");
   } catch (err) {

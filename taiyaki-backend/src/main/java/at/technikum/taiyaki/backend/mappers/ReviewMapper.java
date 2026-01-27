@@ -17,6 +17,10 @@ import java.util.UUID;
 public interface ReviewMapper {
     @Mapping(source = "image.id", target = "imageId")
     @Mapping(source = "createdAt", target = "createdDate")
+    @Mapping(source = "user.id", target = "userId")
+    @Mapping(source = "user.username", target = "username")
+    @Mapping(source = "product.id", target = "productId")
+    @Mapping(source = "product.name", target = "productName")
     ReviewDto toDto(Review review);
     Review toEntity(ReviewDto dto);
     List<ReviewDto> toDto(List<Review> entity);
