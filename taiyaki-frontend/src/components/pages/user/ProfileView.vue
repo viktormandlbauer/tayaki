@@ -32,16 +32,6 @@
             <li class="nav-item">
               <button
                 class="nav-link"
-                :class="{ active: activeTab === 'payments' }"
-                type="button"
-                @click="activeTab = 'payments'"
-              >
-                Payment methods
-              </button>
-            </li>
-            <li class="nav-item">
-              <button
-                class="nav-link"
                 :class="{ active: activeTab === 'password' }"
                 type="button"
                 @click="activeTab = 'password'"

@@ -81,9 +81,9 @@ const leftNavItems = computed(() => {
   // Admin links
   if (isAdmin.value) {
     return [
-      { to: "/admin", label: "Dashboard" },
       { to: "/admin/products", label: "Products" },
       { to: "/admin/users", label: "Users" },
+      { to: "/admin/flavours", label: "Flavours" },
     ];
   }
 
@@ -107,7 +107,7 @@ const leftNavItems = computed(() => {
 
 const handleProfileClick = () => {
   if (isLoggedIn.value) {
-    router.push(isAdmin.value ? "/admin" : "/profile");
+    router.push("/profile");
   } else {
     showAuthModal.value = true;
   }
@@ -119,7 +119,7 @@ const handleLogout = () => {
 };
 
 const handleAuthSuccess = () => {
-  router.push(auth.isAdmin ? "/admin" : "/profile");
+  router.push("/profile");
 };
 </script>
 

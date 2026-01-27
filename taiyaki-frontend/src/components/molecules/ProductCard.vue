@@ -1,10 +1,9 @@
 <template>
   <RouterLink
     :to="productId ? `/products/${productId}` : '#'"
-    class="text-decoration-none"
+    class="text-decoration-none "
   >
     <div class="card product-card h-100 border-0 shadow-sm clickable-card">
-      <!-- Image + rating -->
       <div class="product-image-wrapper position-relative">
         <img
           :src="image"

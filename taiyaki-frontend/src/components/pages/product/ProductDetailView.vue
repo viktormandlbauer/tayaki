@@ -2,7 +2,7 @@
   <div class="container mt-4 mb-5">
     <!-- Loading state -->
     <div v-if="loading" class="text-center py-5">
-      <div class="spinner-border text-primary" role="status">
+      <div class="spinner-border text-primary " role="status">
         <span class="visually-hidden">Loading...</span>
       </div>
       <p class="mt-3 text-muted">Loading product details...</p>
@@ -22,7 +22,7 @@
     <div v-else-if="product">
       <!-- Back button -->
       <div class="mb-3">
-        <RouterLink to="/" class="btn btn-sm btn-outline-secondary">
+        <RouterLink to="/" class="btn btn-sm btn-outline-secondary bg-white">
           <i class="bi bi-arrow-left me-2"></i>Back to Products
         </RouterLink>
       </div>
