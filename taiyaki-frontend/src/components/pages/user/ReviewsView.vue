@@ -193,8 +193,8 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
-import { reviews as reviewsApi } from "@/api/products";
-import { products as productsApi } from "@/api/products";
+import { reviews as reviewsApi } from "@/api/products.js";
+import { products as productsApi } from "@/api/products.js";
 import { Modal } from "bootstrap";
 
 const loadingReviews = ref(false);

@@ -66,8 +66,8 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
-import ProductCard from "@/components/ProductCard.vue";
-import { products as productsApi } from "@/api/products";
+import ProductCard from "@/components/molecules/ProductCard.vue";
+import { products as productsApi } from "@/api/products.js";
 
 const products = ref([]);
 const loading = ref(false);

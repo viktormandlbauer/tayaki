@@ -79,8 +79,8 @@
 <script setup>
 import { computed, ref } from "vue";
 import { RouterLink, useRouter } from "vue-router";
-import AuthModal from "@/components/auth/AuthModal.vue";
-import { useAuthStore } from "@/stores/auth";
+import AuthModal from "@/components/molecules/auth/AuthModal.vue";
+import { useAuthStore } from "@/stores/auth.js";
 
 const router = useRouter();
 const auth = useAuthStore();

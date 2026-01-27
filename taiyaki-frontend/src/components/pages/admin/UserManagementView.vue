@@ -205,9 +205,9 @@
 
 <script setup>
 import { computed, ref, onMounted, onBeforeUnmount } from "vue";
-import { users as usersApi } from "@/api/users";
+import { users as usersApi } from "@/api/users.js";
 import { Modal } from "bootstrap";
-import { http } from "@/api/http";
+import { http } from "@/api/http.js";
 
 const search = ref("");
 const roleFilter = ref("");

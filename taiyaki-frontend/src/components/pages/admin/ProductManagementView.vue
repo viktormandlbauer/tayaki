@@ -174,8 +174,8 @@
 <script setup>
 /* eslint-disable no-undef */
 import { computed, onMounted, ref, onBeforeUnmount } from "vue"
-import { products as productsApi, flavours as flavoursApi } from "@/api/products"
-import { http } from "@/api/http"
+import { products as productsApi, flavours as flavoursApi } from "@/api/products.js"
+import { http } from "@/api/http.js"
 
 const search = ref("")
 const products = ref([])
